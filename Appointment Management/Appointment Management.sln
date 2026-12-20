@@ -1,6 +1,22 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Appointment Management", "Appointment Management\Appointment Management.csproj", "{CBC34C76-9BEE-446F-98B7-BE800F2DD4B8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AppointmentManagement.API", "AppointmentManagement.API\AppointmentManagement.API.csproj", "{CBC34C76-9BEE-446F-98B7-BE800F2DD4B8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{BAB76A1F-C474-4446-B2E6-6D9F58D69EC7}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{79BC3752-48DB-4675-9794-E110516C7565}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AppointmentManagement.Application", "AppointmentManagement.Application\AppointmentManagement.Application.csproj", "{750E179F-7E67-4B7A-AEB2-A04DB8A706C2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AppointmentManagement.Domain", "AppointmentManagement.Domain\AppointmentManagement.Domain.csproj", "{E1EA2C40-A2AB-4DB7-8267-DBA1EEBE7A3F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AppointmentManagement.Infrastructure", "AppointmentManagement.Infrastructure\AppointmentManagement.Infrastructure.csproj", "{3B7A5E65-D61A-41CE-9FF8-C4D1D39E44F8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AppointmentManagement.Worker", "AppointmentManagement.Worker\AppointmentManagement.Worker.csproj", "{4E46885B-EAF5-4A21-8F82-A59524041FF2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AppointmentManagement.UnitTests", "AppointmentManagement.UnitTests\AppointmentManagement.UnitTests.csproj", "{10A24521-0A63-4E56-BD19-06F5AB9B160B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AppointmentManagement.IntegrationTests", "AppointmentManagement.IntegrationTests\AppointmentManagement.IntegrationTests.csproj", "{BD382273-32B4-451B-B50E-337935AEA015}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -12,5 +28,38 @@ Global
 		{CBC34C76-9BEE-446F-98B7-BE800F2DD4B8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CBC34C76-9BEE-446F-98B7-BE800F2DD4B8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CBC34C76-9BEE-446F-98B7-BE800F2DD4B8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{750E179F-7E67-4B7A-AEB2-A04DB8A706C2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{750E179F-7E67-4B7A-AEB2-A04DB8A706C2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{750E179F-7E67-4B7A-AEB2-A04DB8A706C2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{750E179F-7E67-4B7A-AEB2-A04DB8A706C2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E1EA2C40-A2AB-4DB7-8267-DBA1EEBE7A3F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E1EA2C40-A2AB-4DB7-8267-DBA1EEBE7A3F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E1EA2C40-A2AB-4DB7-8267-DBA1EEBE7A3F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E1EA2C40-A2AB-4DB7-8267-DBA1EEBE7A3F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3B7A5E65-D61A-41CE-9FF8-C4D1D39E44F8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3B7A5E65-D61A-41CE-9FF8-C4D1D39E44F8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3B7A5E65-D61A-41CE-9FF8-C4D1D39E44F8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3B7A5E65-D61A-41CE-9FF8-C4D1D39E44F8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4E46885B-EAF5-4A21-8F82-A59524041FF2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4E46885B-EAF5-4A21-8F82-A59524041FF2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4E46885B-EAF5-4A21-8F82-A59524041FF2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4E46885B-EAF5-4A21-8F82-A59524041FF2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{10A24521-0A63-4E56-BD19-06F5AB9B160B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{10A24521-0A63-4E56-BD19-06F5AB9B160B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{10A24521-0A63-4E56-BD19-06F5AB9B160B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{10A24521-0A63-4E56-BD19-06F5AB9B160B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BD382273-32B4-451B-B50E-337935AEA015}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BD382273-32B4-451B-B50E-337935AEA015}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BD382273-32B4-451B-B50E-337935AEA015}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BD382273-32B4-451B-B50E-337935AEA015}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{CBC34C76-9BEE-446F-98B7-BE800F2DD4B8} = {BAB76A1F-C474-4446-B2E6-6D9F58D69EC7}
+		{750E179F-7E67-4B7A-AEB2-A04DB8A706C2} = {BAB76A1F-C474-4446-B2E6-6D9F58D69EC7}
+		{E1EA2C40-A2AB-4DB7-8267-DBA1EEBE7A3F} = {BAB76A1F-C474-4446-B2E6-6D9F58D69EC7}
+		{3B7A5E65-D61A-41CE-9FF8-C4D1D39E44F8} = {BAB76A1F-C474-4446-B2E6-6D9F58D69EC7}
+		{4E46885B-EAF5-4A21-8F82-A59524041FF2} = {BAB76A1F-C474-4446-B2E6-6D9F58D69EC7}
+		{10A24521-0A63-4E56-BD19-06F5AB9B160B} = {79BC3752-48DB-4675-9794-E110516C7565}
+		{BD382273-32B4-451B-B50E-337935AEA015} = {79BC3752-48DB-4675-9794-E110516C7565}
 	EndGlobalSection
 EndGlobal
