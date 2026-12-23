@@ -6,4 +6,14 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\AppointmentManagement.Domain\AppointmentManagement.Domain.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="AccountCustomer\" />
+      <Folder Include="AccountOrganizationStaff\" />
+      <Folder Include="AccountOrganization\" />
+    </ItemGroup>
+
 </Project>

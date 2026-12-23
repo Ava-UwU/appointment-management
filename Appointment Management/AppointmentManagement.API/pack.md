@@ -13,3 +13,10 @@ Moq
 NUnit
 NUnit.Analyzers
 NUnit3TestAdapter
+
+
+Successful login	200
+Invalid credentials	401
+Invalid request / validation errors	400
+Forbidden operation	403
+Unexpected server error	500
