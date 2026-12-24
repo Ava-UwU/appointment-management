@@ -1,12 +1,11 @@
 ﻿using AppointmentManagement.Application.AccountStaff.DTOs;
 using AppointmentManagement.Application.Common.DTOs;
-using AppointmentManagement.Domain.Enums;
 
 namespace AppointmentManagement.Application.AccountStaff.Interfaces;
 
 public interface IStaffSchedules
 {
-    Task<ApiResponse<AvailabilityResponseDto>> GetAvailabilityForDayAsync(Guid staffId, AvailabilityRequestDto dto,
+    Task<ApiResponse<AvailabilityResponseDto[]>> GetAvailabilityForDayAsync(Guid staffId, AvailabilityRequestDto dto,
         CancellationToken ct);
     
     Task<ApiResponse<WeeklySchResponseDto[]>> GetWeeklySchAsync(Guid staffId, WeeklySchRequestDto dto,

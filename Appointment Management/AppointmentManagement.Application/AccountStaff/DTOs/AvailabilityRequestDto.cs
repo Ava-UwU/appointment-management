@@ -1,6 +1,9 @@
-﻿namespace AppointmentManagement.Application.AccountStaff.DTOs;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace AppointmentManagement.Application.AccountStaff.DTOs;
 
 public record AvailabilityRequestDto
 {
-    
+    [Required] public Guid CompanyId { get; set; }
+    [Required] public DateOnly[] Dates { get; set; } = [];
 }

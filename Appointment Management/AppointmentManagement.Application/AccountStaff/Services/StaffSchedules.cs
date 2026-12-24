@@ -6,7 +6,7 @@ namespace AppointmentManagement.Application.AccountStaff.Services;
 
 public class StaffSchedules : IStaffSchedules
 {
-    public Task<ApiResponse<AvailabilityResponseDto>> GetAvailabilityForDayAsync(Guid staffId,
+    public Task<ApiResponse<AvailabilityResponseDto[]>> GetAvailabilityForDayAsync(Guid staffId,
         AvailabilityRequestDto dto, CancellationToken ct)
     {
         throw new NotImplementedException();
