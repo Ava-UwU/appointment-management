@@ -20,4 +20,6 @@ app.Run();
         .Property(o => o.RowVersion)
         .OriginalValue = request.RowVersion;
 
+428 Precondition Required to reject request with no row version
+
  */

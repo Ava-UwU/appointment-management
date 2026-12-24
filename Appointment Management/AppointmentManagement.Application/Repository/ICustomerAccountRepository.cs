@@ -1,11 +1,14 @@
-﻿using AppointmentManagement.Domain.Entities.Users;
+﻿using AppointmentManagement.Domain.Entities.Settings;
+using AppointmentManagement.Domain.Entities.Users;
 
 namespace AppointmentManagement.Application.Repository;
 
-public interface ICustomerAccountRepository
+public interface ICustomerAccountRepository : IRowVersionRepository
 {
-    Task<Customer?> GetById(Guid id, CancellationToken ct);
-    Task<Customer?> GetByEmail(string email, CancellationToken ct);
-    Task AddAsync(Customer customer, CancellationToken ct);
+    Task<Customer?> GetProfileByIdAsync(Guid id, CancellationToken ct);
+    Task<Customer?> GetProfileByEmailAsync(string email, CancellationToken ct);
+    Task<CustomerAccountSettings?> GetSettingsAsync(Guid id, CancellationToken ct);
+    Task AddProfileAsync(Customer customer, CancellationToken ct);
+    Task AddSettingsAsync(CustomerAccountSettings customerSettings, CancellationToken ct);
     Task SaveAsync(CancellationToken ct);
 }

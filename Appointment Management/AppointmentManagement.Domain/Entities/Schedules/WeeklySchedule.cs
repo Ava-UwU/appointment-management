@@ -1,8 +1,9 @@
-﻿using AppointmentManagement.Domain.Enums;
+﻿using AppointmentManagement.Domain.Entities.Common;
+using AppointmentManagement.Domain.Enums;
 
 namespace AppointmentManagement.Domain.Entities.Schedules;
 
-public class WeeklySchedule
+public class WeeklySchedule : IRowVersionUser
 {
     public Guid Id { get; set; }
     public Guid OrganizationId { get; set; }
@@ -10,4 +11,5 @@ public class WeeklySchedule
     public WeekDay WeekDay { get; set; }
     public TimeOnly Start { get; set; }
     public TimeOnly End { get; set; }
+    public byte[] RowVersion { get; set; }
 }

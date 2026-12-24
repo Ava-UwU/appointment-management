@@ -1,6 +1,8 @@
 ﻿using AppointmentManagement.Application.Auth.Customer.DTOs;
 using AppointmentManagement.Application.Auth.Customer.Interfaces;
+using AppointmentManagement.Application.Auth.Customer.ObjectFactory;
 using AppointmentManagement.Application.Common.DTOs;
+using AppointmentManagement.Application.Common.Exceptions;
 using AppointmentManagement.Application.Common.Interfaces;
 using AppointmentManagement.Application.Repository;
 
@@ -23,65 +25,56 @@ public class CustomerAuth : ICustomerAuth
     public async Task<ApiResponse<CustomerLoginResponseDto>> LoginAsync(CustomerLoginRequestDto dto,
         CancellationToken ct)
     {
-        var email = dto.Email.Trim().ToLowerInvariant();
-        var account = await _accountRepo.GetByEmail(email, ct);
-        ApiResponse<CustomerLoginResponseDto> res;
+        var account = await GetProfileByEmailAsync(dto.Email, ct);
         if (account == null)
         {
             var nullErrors = new[]
             {
                 new ApiError("401", "No account found with the provided email")
             };
-            res = ApiResponse<CustomerLoginResponseDto>.Fail(nullErrors);
-            return res;
+            return ApiResponse<CustomerLoginResponseDto>.Fail(nullErrors);
         }
 
-        var validPass = _passwordService.VerifyHash(dto.Password, account.PassHash);
+        var settings = await _accountRepo.GetSettingsAsync(account.Id, ct);
+        if (settings == null)
+            throw new UserAccountSettingNotFound();
+
+        var validPass = _passwordService.VerifyHash(dto.Password, settings.PassHash);
         if (validPass)
         {
             var accessToken = _tokenService.GetJwtToken();
             var refreshToken = _tokenService.GetJwtToken();
             var responseDto = new CustomerLoginResponseDto(accessToken, refreshToken);
-            res = ApiResponse<CustomerLoginResponseDto>.Ok(responseDto);
-            return res;
+            return ApiResponse<CustomerLoginResponseDto>.Ok(responseDto);
         }
 
         var passErrors = new[]
         {
             new ApiError("401", "Invalid password")
         };
-        res = ApiResponse<CustomerLoginResponseDto>.Fail(passErrors);
-        return res;
+        return ApiResponse<CustomerLoginResponseDto>.Fail(passErrors);
     }
 
     public async Task<ApiResponse<CustomerRegisterResponseDto>> RegisterAsync(CustomerRegisterRequestDto dto,
         CancellationToken ct)
     {
-        var email = dto.Email.Trim().ToLowerInvariant();
-        var existingAccount = await _accountRepo.GetByEmail(email, ct);
-        ApiResponse<CustomerRegisterResponseDto> res;
+        var existingAccount = await GetProfileByEmailAsync(dto.Email, ct);
         if (existingAccount != null)
         {
             var existingErrors = new[]
             {
                 new ApiError("401", "Account with provided email already exists")
             };
-            res = ApiResponse<CustomerRegisterResponseDto>.Fail(existingErrors);
-            return res;
+            return ApiResponse<CustomerRegisterResponseDto>.Fail(existingErrors);
         }
 
-        var entity = new Domain.Entities.Users.Customer()
-        {
-            Id = Guid.NewGuid(),
-            Name = dto.Name,
-            Email = dto.Email,
-            PassHash = _passwordService.Hash(dto.Password),
-            Phone = dto.Phone
-        };
-        
+        var profileEntity = EntityFactory.CreateProfileFromDto(dto);
+        var settingsEntity = EntityFactory.CreateSettingsFromDto(profileEntity.Id, dto, _passwordService);
+
         try
         {
-            await _accountRepo.AddAsync(entity, ct);
+            await _accountRepo.AddProfileAsync(profileEntity, ct);
+            await _accountRepo.AddSettingsAsync(settingsEntity, ct);
             await _accountRepo.SaveAsync(ct);
         }
         catch (Exception e)
@@ -90,14 +83,19 @@ public class CustomerAuth : ICustomerAuth
             {
                 new ApiError("500", "Database error")
             };
-            res = ApiResponse<CustomerRegisterResponseDto>.Fail(dbErrors);
-            return res;
+            return ApiResponse<CustomerRegisterResponseDto>.Fail(dbErrors);
         }
 
         var accessToken = _tokenService.GetJwtToken();
         var refreshToken = _tokenService.GetJwtToken();
         var responseDto = new CustomerRegisterResponseDto(accessToken, refreshToken);
-        res = ApiResponse<CustomerRegisterResponseDto>.Ok(responseDto);
-        return res;
+        return ApiResponse<CustomerRegisterResponseDto>.Ok(responseDto);
+    }
+
+    private async Task<Domain.Entities.Users.Customer?> GetProfileByEmailAsync(string email, CancellationToken ct)
+    {
+        var e = email.Trim().ToLowerInvariant();
+        var account = await _accountRepo.GetProfileByEmailAsync(e, ct);
+        return account;
     }
 }

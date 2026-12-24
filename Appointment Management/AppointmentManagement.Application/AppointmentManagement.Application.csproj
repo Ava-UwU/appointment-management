@@ -11,8 +11,10 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="AccountCustomer\" />
-      <Folder Include="AccountOrganizationStaff\" />
+      <Folder Include="AccountOrganizationStaff\DTOs\" />
+      <Folder Include="AccountOrganizationStaff\Interfaces\" />
+      <Folder Include="AccountOrganizationStaff\ObjectFactory\" />
+      <Folder Include="AccountOrganizationStaff\Services\" />
       <Folder Include="AccountOrganization\" />
     </ItemGroup>
 

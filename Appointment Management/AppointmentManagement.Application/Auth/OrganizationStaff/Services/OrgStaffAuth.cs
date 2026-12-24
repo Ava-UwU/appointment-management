@@ -1,6 +1,8 @@
 ﻿using AppointmentManagement.Application.Auth.OrganizationStaff.DTOs;
 using AppointmentManagement.Application.Auth.OrganizationStaff.Interfaces;
+using AppointmentManagement.Application.Auth.OrganizationStaff.ObjectFactory;
 using AppointmentManagement.Application.Common.DTOs;
+using AppointmentManagement.Application.Common.Exceptions;
 using AppointmentManagement.Application.Common.Interfaces;
 using AppointmentManagement.Application.Repository;
 
@@ -23,65 +25,56 @@ public class OrgStaffAuth : IOrgStaffAuth
     public async Task<ApiResponse<OrgStaffLoginResponseDto>> LoginAsync(OrgStaffLoginRequestDto dto,
         CancellationToken ct)
     {
-        var email = dto.Email.Trim().ToLowerInvariant();
-        var account = await _accountRepo.GetByEmail(email, ct);
-        ApiResponse<OrgStaffLoginResponseDto> res;
+        var account = await GetProfileByEmailAsync(dto.Email, ct);
         if (account == null)
         {
             var nullErrors = new[]
             {
                 new ApiError("401", "No account found with the provided email")
             };
-            res = ApiResponse<OrgStaffLoginResponseDto>.Fail(nullErrors);
-            return res;
+            return ApiResponse<OrgStaffLoginResponseDto>.Fail(nullErrors);
         }
 
-        var validPass = _passwordService.VerifyHash(dto.Password, account.PassHash);
+        var settings = await _accountRepo.GetSettingsAsync(account.Id, ct);
+        if (settings == null)
+            throw new UserAccountSettingNotFound();
+
+        var validPass = _passwordService.VerifyHash(dto.Password, settings.PassHash);
         if (validPass)
         {
             var accessToken = _tokenService.GetJwtToken();
             var refreshToken = _tokenService.GetJwtToken();
             var responseDto = new OrgStaffLoginResponseDto(accessToken, refreshToken);
-            res = ApiResponse<OrgStaffLoginResponseDto>.Ok(responseDto);
-            return res;
+            return ApiResponse<OrgStaffLoginResponseDto>.Ok(responseDto);
         }
 
         var passErrors = new[]
         {
             new ApiError("401", "Invalid password")
         };
-        res = ApiResponse<OrgStaffLoginResponseDto>.Fail(passErrors);
-        return res;
+        return ApiResponse<OrgStaffLoginResponseDto>.Fail(passErrors);
     }
 
     public async Task<ApiResponse<OrgStaffRegisterResponseDto>> RegisterAsync(OrgStaffRegisterRequestDto dto,
         CancellationToken ct)
     {
-        var email = dto.Email.Trim().ToLowerInvariant();
-        var existingAccount = await _accountRepo.GetByEmail(email, ct);
-        ApiResponse<OrgStaffRegisterResponseDto> res;
+        var existingAccount = await GetProfileByEmailAsync(dto.Email, ct);
         if (existingAccount != null)
         {
             var existingErrors = new[]
             {
                 new ApiError("401", "Account with provided email already exists")
             };
-            res = ApiResponse<OrgStaffRegisterResponseDto>.Fail(existingErrors);
-            return res;
+            return ApiResponse<OrgStaffRegisterResponseDto>.Fail(existingErrors);
         }
 
-        var entity = new Domain.Entities.Users.OrganizationStaff()
-        {
-            Id = Guid.NewGuid(),
-            Name = dto.Name,
-            Email = dto.Email,
-            PassHash = _passwordService.Hash(dto.Password),
-            Phone = dto.Phone
-        };
-        
+        var profileEntity = EntityFactory.CreateProfileFromDto(dto);
+        var settingsEntity = EntityFactory.CreateSettingsFromDto(profileEntity.Id, dto, _passwordService);
+
         try
         {
-            await _accountRepo.AddAsync(entity, ct);
+            await _accountRepo.AddProfileAsync(profileEntity, ct);
+            await _accountRepo.AddSettingsAsync(settingsEntity, ct);
             await _accountRepo.SaveAsync(ct);
         }
         catch (Exception e)
@@ -90,14 +83,20 @@ public class OrgStaffAuth : IOrgStaffAuth
             {
                 new ApiError("500", "Database error")
             };
-            res = ApiResponse<OrgStaffRegisterResponseDto>.Fail(dbErrors);
-            return res;
+            return ApiResponse<OrgStaffRegisterResponseDto>.Fail(dbErrors);
         }
 
         var accessToken = _tokenService.GetJwtToken();
         var refreshToken = _tokenService.GetJwtToken();
         var responseDto = new OrgStaffRegisterResponseDto(accessToken, refreshToken);
-        res = ApiResponse<OrgStaffRegisterResponseDto>.Ok(responseDto);
-        return res;
+        return ApiResponse<OrgStaffRegisterResponseDto>.Ok(responseDto);
+    }
+
+    private async Task<Domain.Entities.Users.OrganizationStaff?> GetProfileByEmailAsync(string email,
+        CancellationToken ct)
+    {
+        var e = email.Trim().ToLowerInvariant();
+        var account = await _accountRepo.GetProfileByEmailAsync(e, ct);
+        return account;
     }
 }

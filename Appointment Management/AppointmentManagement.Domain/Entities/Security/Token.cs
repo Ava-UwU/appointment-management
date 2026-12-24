@@ -1,6 +1,8 @@
-﻿namespace AppointmentManagement.Domain.Entities.Security;
+﻿using AppointmentManagement.Domain.Entities.Common;
 
-public class Token
+namespace AppointmentManagement.Domain.Entities.Security;
+
+public class Token : IRowVersionUser
 {
     public Guid Id { get; set; }
     public Guid UserId { get; set; }
@@ -8,4 +10,5 @@ public class Token
     public DateTime CreatedAt { get; set; }
     public DateTime ExpiresAt { get; set; }
     public DateTime RevokedAt { get; set; }
+    public byte[] RowVersion { get; set; }
 }
