@@ -22,7 +22,7 @@ public class CustomerAccount : ICustomerAccount
         _passwordService = passwordService;
     }
 
-    public async Task<ApiResponse<CustomerProfileResponseDto>> GetProfileAsync(Guid customerId, CancellationToken ct)
+    public async Task<ApiResponse<ProfileResponseDto>> GetProfileAsync(Guid customerId, CancellationToken ct)
     {
         var account = await _accountRepo.GetProfileByIdAsync(customerId, ct);
         if (account == null)
@@ -31,14 +31,14 @@ public class CustomerAccount : ICustomerAccount
             {
                 new ApiError("404", "Account not found")
             };
-            return ApiResponse<CustomerProfileResponseDto>.Fail(errors);
+            return ApiResponse<ProfileResponseDto>.Fail(errors);
         }
 
         var responseDto = DtoFactory.CreateDtoFromEntity(account);
-        return ApiResponse<CustomerProfileResponseDto>.Ok(responseDto);
+        return ApiResponse<ProfileResponseDto>.Ok(responseDto);
     }
 
-    public async Task<ApiResponse<CustomerAccountSettingsResponseDto>> GetAccountSettingsAsync(Guid customerId,
+    public async Task<ApiResponse<AccountSettingsResponseDto>> GetAccountSettingsAsync(Guid customerId,
         CancellationToken ct)
     {
         var settings = await _accountRepo.GetSettingsAsync(customerId, ct);
@@ -46,10 +46,10 @@ public class CustomerAccount : ICustomerAccount
             throw new UserAccountSettingNotFound();
 
         var responseDto = DtoFactory.CreateDtoFromEntity(settings);
-        return ApiResponse<CustomerAccountSettingsResponseDto>.Ok(responseDto);
+        return ApiResponse<AccountSettingsResponseDto>.Ok(responseDto);
     }
 
-    public async Task<ApiResponse<CustomerProfileResponseDto>> UpdateProfileAsync(Guid customerId, JsonDocument dto,
+    public async Task<ApiResponse<ProfileResponseDto>> UpdateProfileAsync(Guid customerId, JsonDocument dto,
         string rowVersion, CancellationToken ct)
     {
         var account = await _accountRepo.GetProfileByIdAsync(customerId, ct);
@@ -59,7 +59,7 @@ public class CustomerAccount : ICustomerAccount
             {
                 new ApiError("404", "Account not found")
             };
-            return ApiResponse<CustomerProfileResponseDto>.Fail(errors);
+            return ApiResponse<ProfileResponseDto>.Fail(errors);
         }
 
         _accountRepo.SetOriginalRowVersion(account, rowVersion, ct);
@@ -75,14 +75,14 @@ public class CustomerAccount : ICustomerAccount
             {
                 new ApiError("500", "Database error")
             };
-            return ApiResponse<CustomerProfileResponseDto>.Fail(dbErrors);
+            return ApiResponse<ProfileResponseDto>.Fail(dbErrors);
         }
 
         var responseDto = DtoFactory.CreateDtoFromEntity(account);
-        return ApiResponse<CustomerProfileResponseDto>.Ok(responseDto);
+        return ApiResponse<ProfileResponseDto>.Ok(responseDto);
     }
 
-    public async Task<ApiResponse<CustomerAccountSettingsResponseDto>> UpdateAccountSettingsAsync(Guid customerId,
+    public async Task<ApiResponse<AccountSettingsResponseDto>> UpdateAccountSettingsAsync(Guid customerId,
         JsonDocument dto, string rowVersion, CancellationToken ct)
     {
         var settings = await _accountRepo.GetSettingsAsync(customerId, ct);
@@ -102,15 +102,15 @@ public class CustomerAccount : ICustomerAccount
             {
                 new ApiError("500", "Database error")
             };
-            return ApiResponse<CustomerAccountSettingsResponseDto>.Fail(dbErrors);
+            return ApiResponse<AccountSettingsResponseDto>.Fail(dbErrors);
         }
 
         var responseDto = DtoFactory.CreateDtoFromEntity(settings);
-        return ApiResponse<CustomerAccountSettingsResponseDto>.Ok(responseDto);
+        return ApiResponse<AccountSettingsResponseDto>.Ok(responseDto);
     }
 
     public async Task<ApiResponse<ApiGenericResponse>> UpdatePasswordAsync(Guid customerId,
-        CustomerPassUpdateRequestDto dto, string rowVersion, CancellationToken ct)
+        PasswordUpdateRequestDto dto, string rowVersion, CancellationToken ct)
     {
         var settings = await _accountRepo.GetSettingsAsync(customerId, ct);
         if (settings == null)
@@ -227,14 +227,6 @@ public class CustomerAccount : ICustomerAccount
                 settings.ShowPhone = false;
             else
                 settings.ShowPhone = showPhoneProp.GetBoolean();
-        }
-
-        if (root.TryGetProperty("canBeAddedToOrg", out var canProp))
-        {
-            if (canProp.ValueKind == JsonValueKind.Null)
-                settings.CanBeAddedToOrganizations = false;
-            else
-                settings.CanBeAddedToOrganizations = canProp.GetBoolean();
         }
     }
 }

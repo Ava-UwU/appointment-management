@@ -10,6 +10,5 @@ public class CustomerAccountSettings : IRowVersionUser
     public bool SendSms { get; set; }
     public bool ShowEmail { get; set; }
     public bool ShowPhone { get; set; }
-    public bool CanBeAddedToOrganizations { get; set; }
     public byte[] RowVersion { get; set; }
 }

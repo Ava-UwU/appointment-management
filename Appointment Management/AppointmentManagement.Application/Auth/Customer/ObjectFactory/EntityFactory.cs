@@ -6,7 +6,7 @@ namespace AppointmentManagement.Application.Auth.Customer.ObjectFactory;
 
 public static class EntityFactory
 {
-    public static Domain.Entities.Users.Customer CreateProfileFromDto(CustomerRegisterRequestDto dto)
+    public static Domain.Entities.Users.Customer CreateProfileFromDto(RegisterRequestDto dto)
     {
         return new Domain.Entities.Users.Customer()
         {
@@ -17,7 +17,7 @@ public static class EntityFactory
         };
     }
 
-    public static CustomerAccountSettings CreateSettingsFromDto(Guid customerId, CustomerRegisterRequestDto dto,
+    public static CustomerAccountSettings CreateSettingsFromDto(Guid customerId, RegisterRequestDto dto,
         IPasswordService passwordService)
     {
         return new CustomerAccountSettings()

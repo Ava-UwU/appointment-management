@@ -6,17 +6,17 @@ namespace AppointmentManagement.Application.AccountCustomer.Interfaces;
 
 public interface ICustomerAccount
 {
-    Task<ApiResponse<CustomerProfileResponseDto>> GetProfileAsync(Guid customerId, CancellationToken ct);
+    Task<ApiResponse<ProfileResponseDto>> GetProfileAsync(Guid customerId, CancellationToken ct);
 
-    Task<ApiResponse<CustomerAccountSettingsResponseDto>>
+    Task<ApiResponse<AccountSettingsResponseDto>>
         GetAccountSettingsAsync(Guid customerId, CancellationToken ct);
 
-    Task<ApiResponse<CustomerProfileResponseDto>> UpdateProfileAsync(Guid customerId, JsonDocument dto,
+    Task<ApiResponse<ProfileResponseDto>> UpdateProfileAsync(Guid customerId, JsonDocument dto,
         string rowVersion, CancellationToken ct);
 
-    Task<ApiResponse<CustomerAccountSettingsResponseDto>> UpdateAccountSettingsAsync(Guid customerId, JsonDocument dto,
+    Task<ApiResponse<AccountSettingsResponseDto>> UpdateAccountSettingsAsync(Guid customerId, JsonDocument dto,
         string rowVersion, CancellationToken ct);
 
-    Task<ApiResponse<ApiGenericResponse>> UpdatePasswordAsync(Guid customerId, CustomerPassUpdateRequestDto dto,
+    Task<ApiResponse<ApiGenericResponse>> UpdatePasswordAsync(Guid customerId, PasswordUpdateRequestDto dto,
         string rowVersion, CancellationToken ct);
 }

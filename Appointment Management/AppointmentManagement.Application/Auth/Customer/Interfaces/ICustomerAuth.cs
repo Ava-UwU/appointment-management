@@ -5,6 +5,6 @@ namespace AppointmentManagement.Application.Auth.Customer.Interfaces;
 
 public interface ICustomerAuth
 {
-    Task<ApiResponse<CustomerLoginResponseDto>> LoginAsync(CustomerLoginRequestDto dto, CancellationToken ct);
-    Task<ApiResponse<CustomerRegisterResponseDto>> RegisterAsync(CustomerRegisterRequestDto dto, CancellationToken ct);
+    Task<ApiResponse<LoginResponseDto>> LoginAsync(LoginRequestDto dto, CancellationToken ct);
+    Task<ApiResponse<RegisterResponseDto>> RegisterAsync(RegisterRequestDto dto, CancellationToken ct);
 }

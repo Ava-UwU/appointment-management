@@ -6,14 +6,14 @@ namespace AppointmentManagement.Application.AccountCustomer.ObjectFactory;
 
 public static class DtoFactory
 {
-    public static CustomerProfileResponseDto CreateDtoFromEntity(Customer entity)
+    public static ProfileResponseDto CreateDtoFromEntity(Customer entity)
     {
-        return new CustomerProfileResponseDto(entity.Name, entity.Email, entity.Phone);
+        return new ProfileResponseDto(entity.Name, entity.Email, entity.Phone);
     }
 
-    public static CustomerAccountSettingsResponseDto CreateDtoFromEntity(CustomerAccountSettings entity)
+    public static AccountSettingsResponseDto CreateDtoFromEntity(CustomerAccountSettings entity)
     {
-        return new CustomerAccountSettingsResponseDto(entity.SendEmail, entity.SendSms, entity.ShowEmail,
-            entity.ShowPhone, entity.CanBeAddedToOrganizations);
+        return new AccountSettingsResponseDto(entity.SendEmail, entity.SendSms, entity.ShowEmail,
+            entity.ShowPhone);
     }
 }
