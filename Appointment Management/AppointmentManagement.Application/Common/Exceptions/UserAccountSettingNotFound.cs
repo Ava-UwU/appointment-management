@@ -2,7 +2,8 @@
 
 public class UserAccountSettingNotFound : ApplicationException
 {
-    public UserAccountSettingNotFound(string message) : base(message)
+    public UserAccountSettingNotFound(string exceptionCode, string message, string? details = null,
+        Exception? innerException = null) : base(exceptionCode, message, details, innerException)
     {
     }
 }

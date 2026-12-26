@@ -5,14 +5,20 @@ namespace Appointment_Management;
 public class ApplicationExceptionHandler : IExceptionHandler
 {
     private readonly ILogger<ApplicationExceptionHandler> _logger;
+    private readonly ExceptionDescriptor _descriptor;
     
-    public ApplicationExceptionHandler(ILogger<ApplicationExceptionHandler> logger)
+    public ApplicationExceptionHandler(ILogger<ApplicationExceptionHandler> logger, ExceptionDescriptor descriptor)
     {
         _logger = logger;
+        _descriptor = descriptor;
     }
     
     public ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
+        // get http error code from descriptor using exception code
+        // get response message from descriptor using exception code
+        // log errors
+        
         /*var statusCode = exception switch
         {
             NotFoundException => StatusCodes.Status404NotFound,

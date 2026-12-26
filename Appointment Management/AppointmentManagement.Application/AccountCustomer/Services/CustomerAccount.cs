@@ -6,8 +6,6 @@ using AppointmentManagement.Application.Common.DTOs;
 using AppointmentManagement.Application.Common.Exceptions;
 using AppointmentManagement.Application.Common.Interfaces;
 using AppointmentManagement.Application.Repository;
-using AppointmentManagement.Domain.Entities.Settings;
-using AppointmentManagement.Domain.Entities.Users;
 
 namespace AppointmentManagement.Application.AccountCustomer.Services;
 
@@ -15,11 +13,14 @@ public class CustomerAccount : ICustomerAccount
 {
     private readonly ICustomerAccountRepository _accountRepo;
     private readonly IPasswordService _passwordService;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public CustomerAccount(ICustomerAccountRepository accountRepo, IPasswordService passwordService)
+    public CustomerAccount(ICustomerAccountRepository accountRepo, IPasswordService passwordService,
+        IUnitOfWork unitOfWork)
     {
         _accountRepo = accountRepo;
         _passwordService = passwordService;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<ApiResponse<ProfileResponseDto>> GetProfileAsync(Guid customerId, CancellationToken ct)
@@ -27,9 +28,11 @@ public class CustomerAccount : ICustomerAccount
         var account = await _accountRepo.GetProfileByIdAsync(customerId, ct);
         if (account == null)
         {
+            var statusCode = ExceptionDescriptor.AccountNotFoundCode();
+            var message = ExceptionDescriptor.AccountIdNotFoundMessage(customerId);
             var errors = new[]
             {
-                new ApiError("404", "Account not found")
+                new ApiError(statusCode, message)
             };
             return ApiResponse<ProfileResponseDto>.Fail(errors);
         }
@@ -43,7 +46,10 @@ public class CustomerAccount : ICustomerAccount
     {
         var settings = await _accountRepo.GetSettingsAsync(customerId, ct);
         if (settings == null)
-            throw new UserAccountSettingNotFound();
+        {
+            var message = ExceptionDescriptor.UserSettingNotFoundMessage(customerId);
+            throw new UserAccountSettingNotFound(ExceptionCodes.CustomerSettingNotFound, message);
+        }
 
         var responseDto = DtoFactory.CreateDtoFromEntity(settings);
         return ApiResponse<AccountSettingsResponseDto>.Ok(responseDto);
@@ -55,27 +61,30 @@ public class CustomerAccount : ICustomerAccount
         var account = await _accountRepo.GetProfileByIdAsync(customerId, ct);
         if (account == null)
         {
+            var statusCode = ExceptionDescriptor.AccountNotFoundCode();
+            var message = ExceptionDescriptor.AccountIdNotFoundMessage(customerId);
             var errors = new[]
             {
-                new ApiError("404", "Account not found")
+                new ApiError(statusCode, message)
             };
             return ApiResponse<ProfileResponseDto>.Fail(errors);
         }
 
-        _accountRepo.SetOriginalRowVersion(account, rowVersion, ct);
-        ApplyProfileChanges(account, dto);
-
+        var succeeded = false;
         try
         {
-            await _accountRepo.SaveAsync(ct);
+            _accountRepo.SetOriginalRowVersion(account, rowVersion, ct);
+            var setter = new CustomerAccountChangeSetter();
+            setter.ApplyProfileChanges(account, dto);
+            await using var transaction = await _unitOfWork.BeginTransactionAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+            succeeded = true;
         }
-        catch (Exception e)
+        finally
         {
-            var dbErrors = new[]
-            {
-                new ApiError("500", "Database error")
-            };
-            return ApiResponse<ProfileResponseDto>.Fail(dbErrors);
+            if (!succeeded)
+                await _unitOfWork.ReloadEntityAsync(account, ct);
         }
 
         var responseDto = DtoFactory.CreateDtoFromEntity(account);
@@ -87,22 +96,26 @@ public class CustomerAccount : ICustomerAccount
     {
         var settings = await _accountRepo.GetSettingsAsync(customerId, ct);
         if (settings == null)
-            throw new UserAccountSettingNotFound();
+        {
+            var message = ExceptionDescriptor.UserSettingNotFoundMessage(customerId);
+            throw new UserAccountSettingNotFound(ExceptionCodes.CustomerSettingNotFound, message);
+        }
 
-        _accountRepo.SetOriginalRowVersion(settings, rowVersion, ct);
-        ApplySettingsChanges(settings, dto);
-
+        var succeeded = false;
         try
         {
-            await _accountRepo.SaveAsync(ct);
+            _accountRepo.SetOriginalRowVersion(settings, rowVersion, ct);
+            var setter = new CustomerAccountChangeSetter();
+            setter.ApplySettingsChanges(settings, dto);
+            await using var transaction = await _unitOfWork.BeginTransactionAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+            succeeded = true;
         }
-        catch (Exception e)
+        finally
         {
-            var dbErrors = new[]
-            {
-                new ApiError("500", "Database error")
-            };
-            return ApiResponse<AccountSettingsResponseDto>.Fail(dbErrors);
+            if (!succeeded)
+                await _unitOfWork.ReloadEntityAsync(settings, ct);
         }
 
         var responseDto = DtoFactory.CreateDtoFromEntity(settings);
@@ -114,119 +127,31 @@ public class CustomerAccount : ICustomerAccount
     {
         var settings = await _accountRepo.GetSettingsAsync(customerId, ct);
         if (settings == null)
-            throw new UserAccountSettingNotFound();
+        {
+            var message = ExceptionDescriptor.UserSettingNotFoundMessage(customerId);
+            throw new UserAccountSettingNotFound(ExceptionCodes.CustomerSettingNotFound, message);
+        }
 
-        _accountRepo.SetOriginalRowVersion(settings, rowVersion, ct);
-        var hash = _passwordService.Hash(dto.NewPassword);
-        settings.PassHash = hash;
-
+        var succeeded = false;
         try
         {
-            await _accountRepo.SaveAsync(ct);
+            _accountRepo.SetOriginalRowVersion(settings, rowVersion, ct);
+            var hash = _passwordService.Hash(dto.NewPassword);
+            settings.PassHash = hash;
+            await using var transaction = await _unitOfWork.BeginTransactionAsync(ct);
+            await _unitOfWork.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+            succeeded = true;
         }
-        catch (Exception e)
+        finally
         {
-            var dbErrors = new[]
-            {
-                new ApiError("500", "Database error")
-            };
-            return ApiResponse<ApiGenericResponse>.Fail(dbErrors);
+            if (!succeeded)
+                await _unitOfWork.ReloadEntityAsync(settings, ct);
         }
 
-        var responseDto = new ApiGenericResponse("200", "Operation successful");
+        var statusCode = ExceptionDescriptor.GenericOkStatusCode();
+        var m = ExceptionDescriptor.GenericOkMessage();
+        var responseDto = new ApiGenericResponse(statusCode, m);
         return ApiResponse<ApiGenericResponse>.Ok(responseDto);
-    }
-
-    private void ApplyProfileChanges(Customer account, JsonDocument dto)
-    {
-        var root = dto.RootElement;
-        if (root.TryGetProperty("name", out var nameProperty))
-        {
-            if (nameProperty.ValueKind == JsonValueKind.Null)
-            {
-                // log a warning
-            }
-            else
-            {
-                var s = nameProperty.GetString();
-                if (string.IsNullOrWhiteSpace(s))
-                {
-                    // log a warning
-                }
-
-                else
-                    account.Name = s;
-            }
-        }
-
-        if (root.TryGetProperty("phone", out var phoneProperty))
-        {
-            if (phoneProperty.ValueKind == JsonValueKind.Null)
-                account.Phone = "";
-            else
-            {
-                var s = phoneProperty.GetString();
-                if (string.IsNullOrWhiteSpace(s))
-                {
-                    // log a warning
-                }
-
-                else
-                    account.Phone = s;
-            }
-        }
-
-        if (root.TryGetProperty("email", out var emailProperty))
-        {
-            if (emailProperty.ValueKind == JsonValueKind.Null)
-                account.Email = "";
-            else
-            {
-                var s = emailProperty.GetString();
-                if (string.IsNullOrWhiteSpace(s))
-                {
-                    // log a warning
-                }
-
-                else
-                    account.Email = s;
-            }
-        }
-    }
-
-    private void ApplySettingsChanges(CustomerAccountSettings settings, JsonDocument dto)
-    {
-        var root = dto.RootElement;
-        if (root.TryGetProperty("sendEmail", out var sendEmailProp))
-        {
-            if (sendEmailProp.ValueKind == JsonValueKind.Null)
-                settings.SendEmail = false;
-            else
-                settings.SendEmail = sendEmailProp.GetBoolean();
-        }
-
-        if (root.TryGetProperty("sendSms", out var sendSmsProp))
-        {
-            if (sendSmsProp.ValueKind == JsonValueKind.Null)
-                settings.SendSms = false;
-            else
-                settings.SendSms = sendSmsProp.GetBoolean();
-        }
-
-        if (root.TryGetProperty("showEmail", out var showEmailProp))
-        {
-            if (showEmailProp.ValueKind == JsonValueKind.Null)
-                settings.ShowEmail = false;
-            else
-                settings.ShowEmail = showEmailProp.GetBoolean();
-        }
-
-        if (root.TryGetProperty("showPhone", out var showPhoneProp))
-        {
-            if (showPhoneProp.ValueKind == JsonValueKind.Null)
-                settings.ShowPhone = false;
-            else
-                settings.ShowPhone = showPhoneProp.GetBoolean();
-        }
     }
 }

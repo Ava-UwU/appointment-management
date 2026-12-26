@@ -13,13 +13,15 @@ public class CustomerAuth : ICustomerAuth
     private readonly ICustomerAccountRepository _accountRepo;
     private readonly ITokenService _tokenService;
     private readonly IPasswordService _passwordService;
+    private readonly IUnitOfWork _unitOfWork;
 
     public CustomerAuth(ICustomerAccountRepository accountRepo, ITokenService tokenService,
-        IPasswordService passwordService)
+        IPasswordService passwordService, IUnitOfWork unitOfWork)
     {
         _accountRepo = accountRepo;
         _tokenService = tokenService;
         _passwordService = passwordService;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<ApiResponse<LoginResponseDto>> LoginAsync(LoginRequestDto dto,
@@ -28,16 +30,21 @@ public class CustomerAuth : ICustomerAuth
         var account = await GetProfileByEmailAsync(dto.Email, ct);
         if (account == null)
         {
+            var statusCode = ExceptionDescriptor.AccountNotFoundCode();
+            var message = ExceptionDescriptor.AccountEmailNotFoundMessage(dto.Email);
             var nullErrors = new[]
             {
-                new ApiError("401", "No account found with the provided email")
+                new ApiError(statusCode, message)
             };
             return ApiResponse<LoginResponseDto>.Fail(nullErrors);
         }
 
         var settings = await _accountRepo.GetSettingsAsync(account.Id, ct);
         if (settings == null)
-            throw new UserAccountSettingNotFound();
+        {
+            var message = ExceptionDescriptor.UserSettingNotFoundMessage(account.Id);
+            throw new UserAccountSettingNotFound(ExceptionCodes.CustomerSettingNotFound, message);
+        }
 
         var validPass = _passwordService.VerifyHash(dto.Password, settings.PassHash);
         if (validPass)
@@ -48,9 +55,11 @@ public class CustomerAuth : ICustomerAuth
             return ApiResponse<LoginResponseDto>.Ok(responseDto);
         }
 
+        var ipStatusCode = ExceptionDescriptor.InvalidPasswordCode();
+        var ipMessage = ExceptionDescriptor.InvalidPasswordMessage();
         var passErrors = new[]
         {
-            new ApiError("401", "Invalid password")
+            new ApiError(ipStatusCode, ipMessage)
         };
         return ApiResponse<LoginResponseDto>.Fail(passErrors);
     }
@@ -61,9 +70,11 @@ public class CustomerAuth : ICustomerAuth
         var existingAccount = await GetProfileByEmailAsync(dto.Email, ct);
         if (existingAccount != null)
         {
+            var statusCode = ExceptionDescriptor.AccountAlreadyExistsCode();
+            var message = ExceptionDescriptor.AccountAlreadyExistsMessage();
             var existingErrors = new[]
             {
-                new ApiError("401", "Account with provided email already exists")
+                new ApiError(statusCode, message)
             };
             return ApiResponse<RegisterResponseDto>.Fail(existingErrors);
         }
@@ -71,20 +82,11 @@ public class CustomerAuth : ICustomerAuth
         var profileEntity = EntityFactory.CreateProfileFromDto(dto);
         var settingsEntity = EntityFactory.CreateSettingsFromDto(profileEntity.Id, dto, _passwordService);
 
-        try
-        {
-            await _accountRepo.AddProfileAsync(profileEntity, ct);
-            await _accountRepo.AddSettingsAsync(settingsEntity, ct);
-            await _accountRepo.SaveAsync(ct);
-        }
-        catch (Exception e)
-        {
-            var dbErrors = new[]
-            {
-                new ApiError("500", "Database error")
-            };
-            return ApiResponse<RegisterResponseDto>.Fail(dbErrors);
-        }
+        await using var transaction = await _unitOfWork.BeginTransactionAsync(ct);
+        await _accountRepo.AddProfileAsync(profileEntity, ct);
+        await _accountRepo.AddSettingsAsync(settingsEntity, ct);
+        await _unitOfWork.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
 
         var accessToken = _tokenService.GetJwtToken();
         var refreshToken = _tokenService.GetJwtToken();

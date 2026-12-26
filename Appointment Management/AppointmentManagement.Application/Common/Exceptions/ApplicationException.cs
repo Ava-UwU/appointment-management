@@ -2,7 +2,13 @@
 
 public class ApplicationException : Exception
 {
-    protected ApplicationException(string message) : base(message)
+    public readonly string ExceptionCode;
+    public readonly string? Details;
+
+    protected ApplicationException(string exceptionCode, string message, string? details = null,
+        Exception? innerException = null) : base(message, innerException)
     {
+        ExceptionCode = exceptionCode;
+        Details = details;
     }
 }

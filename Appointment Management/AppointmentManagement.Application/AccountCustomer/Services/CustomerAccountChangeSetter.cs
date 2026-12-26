@@ -1,0 +1,101 @@
+﻿using System.Text.Json;
+using AppointmentManagement.Domain.Entities.Settings;
+using AppointmentManagement.Domain.Entities.Users;
+
+namespace AppointmentManagement.Application.AccountCustomer.Services;
+
+public class CustomerAccountChangeSetter
+{
+    public void ApplyProfileChanges(Customer account, JsonDocument dto)
+    {
+        var root = dto.RootElement;
+        if (root.TryGetProperty("name", out var nameProperty))
+        {
+            if (nameProperty.ValueKind == JsonValueKind.Null)
+            {
+                // log a warning
+            }
+            else
+            {
+                var s = nameProperty.GetString();
+                if (string.IsNullOrWhiteSpace(s))
+                {
+                    // log a warning
+                }
+
+                else
+                    account.Name = s;
+            }
+        }
+
+        if (root.TryGetProperty("phone", out var phoneProperty))
+        {
+            if (phoneProperty.ValueKind == JsonValueKind.Null)
+                account.Phone = "";
+            else
+            {
+                var s = phoneProperty.GetString();
+                if (string.IsNullOrWhiteSpace(s))
+                {
+                    // log a warning
+                }
+
+                else
+                    account.Phone = s;
+            }
+        }
+
+        if (root.TryGetProperty("email", out var emailProperty))
+        {
+            if (emailProperty.ValueKind == JsonValueKind.Null)
+                account.Email = "";
+            else
+            {
+                var s = emailProperty.GetString();
+                if (string.IsNullOrWhiteSpace(s))
+                {
+                    // log a warning
+                }
+
+                else
+                    account.Email = s;
+            }
+        }
+    }
+
+    public void ApplySettingsChanges(CustomerAccountSettings settings, JsonDocument dto)
+    {
+        var root = dto.RootElement;
+        if (root.TryGetProperty("sendEmail", out var sendEmailProp))
+        {
+            if (sendEmailProp.ValueKind == JsonValueKind.Null)
+                settings.SendEmail = false;
+            else
+                settings.SendEmail = sendEmailProp.GetBoolean();
+        }
+
+        if (root.TryGetProperty("sendSms", out var sendSmsProp))
+        {
+            if (sendSmsProp.ValueKind == JsonValueKind.Null)
+                settings.SendSms = false;
+            else
+                settings.SendSms = sendSmsProp.GetBoolean();
+        }
+
+        if (root.TryGetProperty("showEmail", out var showEmailProp))
+        {
+            if (showEmailProp.ValueKind == JsonValueKind.Null)
+                settings.ShowEmail = false;
+            else
+                settings.ShowEmail = showEmailProp.GetBoolean();
+        }
+
+        if (root.TryGetProperty("showPhone", out var showPhoneProp))
+        {
+            if (showPhoneProp.ValueKind == JsonValueKind.Null)
+                settings.ShowPhone = false;
+            else
+                settings.ShowPhone = showPhoneProp.GetBoolean();
+        }
+    }
+}
