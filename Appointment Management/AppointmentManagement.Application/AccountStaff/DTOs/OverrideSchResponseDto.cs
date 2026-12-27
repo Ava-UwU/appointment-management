@@ -2,7 +2,7 @@
 
 public record OverrideSchResponseDto
 {
-    public OverrideSchResponseDto(Guid id, Guid companyId, bool offDay, DateOnly date, TimeOnly start, TimeOnly end)
+    public OverrideSchResponseDto(Guid id, Guid companyId, bool offDay, DateOnly date, TimeOnly[] start, TimeOnly[] end)
     {
         Id = id;
         CompanyId = companyId;
@@ -16,6 +16,6 @@ public record OverrideSchResponseDto
     public Guid CompanyId { get; set; }
     public bool OffDay { get; set; }
     public DateOnly Date { get; set; }
-    public TimeOnly Start { get; set; }
-    public TimeOnly End { get; set; }
+    public TimeOnly[] Start { get; set; }
+    public TimeOnly[] End { get; set; }
 }

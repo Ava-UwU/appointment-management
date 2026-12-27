@@ -13,6 +13,6 @@ public class Staff : IRowVersionUser
     public byte[] RowVersion { get; set; }
     
     public ICollection<Appointment> Appointments { get; set; } = new List<Appointment>();
-    public ICollection<WeeklySchTimeSlot> WeeklySchedules { get; set; } = new List<WeeklySchTimeSlot>();
-    public ICollection<OverrideSchTimeSlot> OverrideSchedules { get; set; } = new List<OverrideSchTimeSlot>();
+    public ICollection<WeeklySchedule> WeeklySchedules { get; set; } = new List<WeeklySchedule>();
+    public ICollection<OverrideSchedule> OverrideSchedules { get; set; } = new List<OverrideSchedule>();
 }

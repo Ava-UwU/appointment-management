@@ -17,13 +17,30 @@ public static class EntityFactory
         };
     }
 
-    public static StaffAccountSettings CreateSettingsFromDto(Guid orgStaffId,
-        RegisterRequestDto dto, IPasswordService passwordService)
+    public static StaffAccountSettings CreateSettingsFromDto(Guid staffId, RegisterRequestDto dto,
+        IPasswordService passwordService)
     {
         return new StaffAccountSettings()
         {
-            StaffId = orgStaffId,
+            StaffId = staffId,
             PassHash = passwordService.Hash(dto.Password)
+        };
+    }
+
+    public static StaffAccountSettings CreateDefaultSettings(Guid staffId)
+    {
+        return new StaffAccountSettings()
+        {
+            StaffId = staffId
+        };
+    }
+
+    public static StaffCompanySettings CreateDefaultStaffCompanySettings(Guid staffId, Guid companyId)
+    {
+        return new StaffCompanySettings()
+        {
+            StaffId = staffId,
+            CompanyId = companyId
         };
     }
 }

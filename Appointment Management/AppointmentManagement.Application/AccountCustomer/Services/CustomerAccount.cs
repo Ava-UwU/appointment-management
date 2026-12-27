@@ -1,42 +1,38 @@
 ﻿using System.Text.Json;
 using AppointmentManagement.Application.AccountCustomer.DTOs;
+using AppointmentManagement.Application.AccountCustomer.Helpers;
 using AppointmentManagement.Application.AccountCustomer.Interfaces;
 using AppointmentManagement.Application.AccountCustomer.ObjectFactory;
+using AppointmentManagement.Application.Auth.Customer.ObjectFactory;
 using AppointmentManagement.Application.Common.DTOs;
 using AppointmentManagement.Application.Common.Exceptions;
+using AppointmentManagement.Application.Common.Exceptions.Descriptors;
 using AppointmentManagement.Application.Common.Interfaces;
 using AppointmentManagement.Application.Repository;
+using AppointmentManagement.Application.Repository.Repositories;
+using AppointmentManagement.Domain.Entities.Settings;
+using AppointmentManagement.Domain.Entities.Users;
+using Microsoft.Extensions.Logging;
 
 namespace AppointmentManagement.Application.AccountCustomer.Services;
 
 public class CustomerAccount : ICustomerAccount
 {
-    private readonly ICustomerAccountRepository _accountRepo;
+    private readonly ICustomerAccountRepository _repo;
     private readonly IPasswordService _passwordService;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly ILogger<CustomerAccount> _logger;
 
-    public CustomerAccount(ICustomerAccountRepository accountRepo, IPasswordService passwordService,
-        IUnitOfWork unitOfWork)
+    public CustomerAccount(ICustomerAccountRepository repo, IPasswordService passwordService,
+        ILogger<CustomerAccount> logger)
     {
-        _accountRepo = accountRepo;
+        _repo = repo;
         _passwordService = passwordService;
-        _unitOfWork = unitOfWork;
+        _logger = logger;
     }
 
     public async Task<ApiResponse<ProfileResponseDto>> GetProfileAsync(Guid customerId, CancellationToken ct)
     {
-        var account = await _accountRepo.GetProfileByIdAsync(customerId, ct);
-        if (account == null)
-        {
-            var statusCode = ExceptionDescriptor.AccountNotFoundCode();
-            var message = ExceptionDescriptor.AccountIdNotFoundMessage(customerId);
-            var errors = new[]
-            {
-                new ApiError(statusCode, message)
-            };
-            return ApiResponse<ProfileResponseDto>.Fail(errors);
-        }
-
+        var account = await GetProfileEntityAsync(customerId, ct);
         var responseDto = DtoFactory.CreateDtoFromEntity(account);
         return ApiResponse<ProfileResponseDto>.Ok(responseDto);
     }
@@ -44,13 +40,7 @@ public class CustomerAccount : ICustomerAccount
     public async Task<ApiResponse<AccountSettingsResponseDto>> GetAccountSettingsAsync(Guid customerId,
         CancellationToken ct)
     {
-        var settings = await _accountRepo.GetSettingsAsync(customerId, ct);
-        if (settings == null)
-        {
-            var message = ExceptionDescriptor.UserSettingNotFoundMessage(customerId);
-            throw new UserAccountSettingNotFound(ExceptionCodes.CustomerSettingNotFound, message);
-        }
-
+        var settings = await GetAccountSettingsEntityAsync(customerId, ct);
         var responseDto = DtoFactory.CreateDtoFromEntity(settings);
         return ApiResponse<AccountSettingsResponseDto>.Ok(responseDto);
     }
@@ -58,33 +48,20 @@ public class CustomerAccount : ICustomerAccount
     public async Task<ApiResponse<ProfileResponseDto>> UpdateProfileAsync(Guid customerId, JsonDocument dto,
         string rowVersion, CancellationToken ct)
     {
-        var account = await _accountRepo.GetProfileByIdAsync(customerId, ct);
-        if (account == null)
-        {
-            var statusCode = ExceptionDescriptor.AccountNotFoundCode();
-            var message = ExceptionDescriptor.AccountIdNotFoundMessage(customerId);
-            var errors = new[]
-            {
-                new ApiError(statusCode, message)
-            };
-            return ApiResponse<ProfileResponseDto>.Fail(errors);
-        }
-
+        var account = await GetProfileEntityAsync(customerId, ct);
         var succeeded = false;
         try
         {
-            _accountRepo.SetOriginalRowVersion(account, rowVersion, ct);
+            _repo.SetOriginalRowVersion(account, rowVersion, ct);
             var setter = new CustomerAccountChangeSetter();
             setter.ApplyProfileChanges(account, dto);
-            await using var transaction = await _unitOfWork.BeginTransactionAsync(ct);
-            await _unitOfWork.SaveChangesAsync(ct);
-            await transaction.CommitAsync(ct);
+            await _repo.SaveAsync(ct);
             succeeded = true;
         }
         finally
         {
             if (!succeeded)
-                await _unitOfWork.ReloadEntityAsync(account, ct);
+                await _repo.ReloadEntityAsync(account, ct);
         }
 
         var responseDto = DtoFactory.CreateDtoFromEntity(account);
@@ -94,28 +71,20 @@ public class CustomerAccount : ICustomerAccount
     public async Task<ApiResponse<AccountSettingsResponseDto>> UpdateAccountSettingsAsync(Guid customerId,
         JsonDocument dto, string rowVersion, CancellationToken ct)
     {
-        var settings = await _accountRepo.GetSettingsAsync(customerId, ct);
-        if (settings == null)
-        {
-            var message = ExceptionDescriptor.UserSettingNotFoundMessage(customerId);
-            throw new UserAccountSettingNotFound(ExceptionCodes.CustomerSettingNotFound, message);
-        }
-
+        var settings = await GetAccountSettingsEntityAsync(customerId, ct);
         var succeeded = false;
         try
         {
-            _accountRepo.SetOriginalRowVersion(settings, rowVersion, ct);
+            _repo.SetOriginalRowVersion(settings, rowVersion, ct);
             var setter = new CustomerAccountChangeSetter();
             setter.ApplySettingsChanges(settings, dto);
-            await using var transaction = await _unitOfWork.BeginTransactionAsync(ct);
-            await _unitOfWork.SaveChangesAsync(ct);
-            await transaction.CommitAsync(ct);
+            await _repo.SaveAsync(ct);
             succeeded = true;
         }
         finally
         {
             if (!succeeded)
-                await _unitOfWork.ReloadEntityAsync(settings, ct);
+                await _repo.ReloadEntityAsync(settings, ct);
         }
 
         var responseDto = DtoFactory.CreateDtoFromEntity(settings);
@@ -125,33 +94,53 @@ public class CustomerAccount : ICustomerAccount
     public async Task<ApiResponse<ApiGenericResponse>> UpdatePasswordAsync(Guid customerId,
         PasswordUpdateRequestDto dto, string rowVersion, CancellationToken ct)
     {
-        var settings = await _accountRepo.GetSettingsAsync(customerId, ct);
-        if (settings == null)
-        {
-            var message = ExceptionDescriptor.UserSettingNotFoundMessage(customerId);
-            throw new UserAccountSettingNotFound(ExceptionCodes.CustomerSettingNotFound, message);
-        }
-
+        var settings = await GetAccountSettingsEntityAsync(customerId, ct);
         var succeeded = false;
         try
         {
-            _accountRepo.SetOriginalRowVersion(settings, rowVersion, ct);
+            _repo.SetOriginalRowVersion(settings, rowVersion, ct);
             var hash = _passwordService.Hash(dto.NewPassword);
             settings.PassHash = hash;
-            await using var transaction = await _unitOfWork.BeginTransactionAsync(ct);
-            await _unitOfWork.SaveChangesAsync(ct);
-            await transaction.CommitAsync(ct);
+            await _repo.SaveAsync(ct);
             succeeded = true;
         }
         finally
         {
             if (!succeeded)
-                await _unitOfWork.ReloadEntityAsync(settings, ct);
+                await _repo.ReloadEntityAsync(settings, ct);
         }
 
         var statusCode = ExceptionDescriptor.GenericOkStatusCode();
         var m = ExceptionDescriptor.GenericOkMessage();
         var responseDto = new ApiGenericResponse(statusCode, m);
         return ApiResponse<ApiGenericResponse>.Ok(responseDto);
+    }
+
+    private async Task<Customer> GetProfileEntityAsync(Guid customerId, CancellationToken ct)
+    {
+        var profile = await _repo.GetProfileByIdAsync(customerId, ct);
+        if (profile == null)
+        {
+            var message = ExceptionDescriptor.AccountIdNotFoundMessage(customerId);
+            throw new UserAccountNotFound(ExceptionCodes.AccountIdNotFound, message);
+        }
+
+        return profile;
+    }
+
+    private async Task<CustomerAccountSettings> GetAccountSettingsEntityAsync(Guid customerId, CancellationToken ct)
+    {
+        var settings = await _repo.GetSettingsAsync(customerId, ct);
+        if (settings == null)
+        {
+            var message = ExceptionDescriptor.UserSettingNotFoundMessage(customerId);
+            var ex = new UserAccountSettingNotFound(ExceptionCodes.CustomerSettingNotFound, message);
+            _logger.LogError(ex, ex.Message);
+
+            settings = EntityFactory.CreateDefaultSettings(customerId);
+            await _repo.AddSettingsAsync(settings, ct);
+        }
+
+        return settings;
     }
 }

@@ -3,8 +3,10 @@ using AppointmentManagement.Application.Auth.Staff.Interfaces;
 using AppointmentManagement.Application.Auth.Staff.ObjectFactory;
 using AppointmentManagement.Application.Common.DTOs;
 using AppointmentManagement.Application.Common.Exceptions;
+using AppointmentManagement.Application.Common.Exceptions.Descriptors;
 using AppointmentManagement.Application.Common.Interfaces;
 using AppointmentManagement.Application.Repository;
+using AppointmentManagement.Application.Repository.Repositories;
 
 namespace AppointmentManagement.Application.Auth.Staff.Services;
 

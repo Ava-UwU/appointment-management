@@ -2,11 +2,11 @@
 using AppointmentManagement.Domain.Entities.Settings;
 using AppointmentManagement.Domain.Entities.Users;
 
-namespace AppointmentManagement.Application.AccountCustomer.Services;
+namespace AppointmentManagement.Application.AccountStaff.Helpers;
 
-public class CustomerAccountChangeSetter
+public class StaffAccountChangeSetter
 {
-    public void ApplyProfileChanges(Customer account, JsonDocument dto)
+    public void ApplyProfileChanges(Staff account, JsonDocument dto)
     {
         var root = dto.RootElement;
         if (root.TryGetProperty("name", out var nameProperty))
@@ -63,7 +63,51 @@ public class CustomerAccountChangeSetter
         }
     }
 
-    public void ApplySettingsChanges(CustomerAccountSettings settings, JsonDocument dto)
+    public void ApplySettingsChanges(StaffAccountSettings settings, JsonDocument dto)
+    {
+        var root = dto.RootElement;
+        if (root.TryGetProperty("sendEmail", out var sendEmailProp))
+        {
+            if (sendEmailProp.ValueKind == JsonValueKind.Null)
+                settings.SendEmail = false;
+            else
+                settings.SendEmail = sendEmailProp.GetBoolean();
+        }
+
+        if (root.TryGetProperty("sendSms", out var sendSmsProp))
+        {
+            if (sendSmsProp.ValueKind == JsonValueKind.Null)
+                settings.SendSms = false;
+            else
+                settings.SendSms = sendSmsProp.GetBoolean();
+        }
+
+        if (root.TryGetProperty("showEmail", out var showEmailProp))
+        {
+            if (showEmailProp.ValueKind == JsonValueKind.Null)
+                settings.ShowEmail = false;
+            else
+                settings.ShowEmail = showEmailProp.GetBoolean();
+        }
+
+        if (root.TryGetProperty("showPhone", out var showPhoneProp))
+        {
+            if (showPhoneProp.ValueKind == JsonValueKind.Null)
+                settings.ShowPhone = false;
+            else
+                settings.ShowPhone = showPhoneProp.GetBoolean();
+        }
+
+        if (root.TryGetProperty("canBeAddedToCompany", out var canBeAddedToCompanyProp))
+        {
+            if (canBeAddedToCompanyProp.ValueKind == JsonValueKind.Null)
+                settings.CanBeAddedToCompany = false;
+            else
+                settings.CanBeAddedToCompany = canBeAddedToCompanyProp.GetBoolean();
+        }
+    }
+
+    public void ApplySettingsChanges(StaffCompanySettings settings, JsonDocument dto)
     {
         var root = dto.RootElement;
         if (root.TryGetProperty("sendEmail", out var sendEmailProp))

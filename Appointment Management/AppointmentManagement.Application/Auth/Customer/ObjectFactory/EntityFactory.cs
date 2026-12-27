@@ -26,4 +26,12 @@ public static class EntityFactory
             PassHash = passwordService.Hash(dto.Password),
         };
     }
+
+    public static CustomerAccountSettings CreateDefaultSettings(Guid customerId)
+    {
+        return new CustomerAccountSettings()
+        {
+            CustomerId = customerId,
+        };
+    }
 }

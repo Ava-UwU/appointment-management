@@ -1,6 +1,6 @@
 ﻿using System.Net;
 
-namespace AppointmentManagement.Application.Common.Exceptions;
+namespace AppointmentManagement.Application.Common.Exceptions.Descriptors;
 
 public static class ExceptionDescriptor
 {
@@ -12,6 +12,9 @@ public static class ExceptionDescriptor
 
     public static string UserSettingNotFoundMessage(Guid accountId) =>
         $"No account setting was found with account id: {accountId}";
+
+    public static string StaffCompanySettingsNotFoundMessage(Guid staffId, Guid companyId) =>
+        $"No company settings was found for staff: {staffId} on company: {companyId}";
 
     public static string InvalidPasswordCode() => HttpStatusCode.Unauthorized.ToString();
 
