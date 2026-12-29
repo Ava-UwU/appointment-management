@@ -1,5 +1,4 @@
-﻿using AppointmentManagement.Application.AppointmentStaff.DTOs;
-using AppointmentManagement.Application.AppointmentStaff.Interfaces;
+﻿using AppointmentManagement.Application.AppointmentStaff.Interfaces;
 using AppointmentManagement.Application.AppointmentStaff.ObjectFactory;
 using AppointmentManagement.Application.Common.DTOs;
 using AppointmentManagement.Application.Common.Exceptions;
@@ -11,9 +10,9 @@ namespace AppointmentManagement.Application.AppointmentStaff.Services;
 
 public class AppointmentsStaff : IAppointmentsStaff
 {
-    private readonly IAppointmentRepository _repo;
+    private readonly IStaffAppointmentsRepository _repo;
 
-    public AppointmentsStaff(IAppointmentRepository repo)
+    public AppointmentsStaff(IStaffAppointmentsRepository repo)
     {
         _repo = repo;
     }
@@ -22,7 +21,7 @@ public class AppointmentsStaff : IAppointmentsStaff
         CancellationToken ct)
     {
         var apps = await _repo.GetAllAppointments(staffId, companyId, ct);
-        if (apps == null)
+        if (apps == null || apps.Length == 0)
             return ApiResponse<AppointmentResponseDto[]?>.Ok([]);
 
         var responseDtos = apps
@@ -67,33 +66,34 @@ public class AppointmentsStaff : IAppointmentsStaff
     }
 
     public async Task<ApiResponse<ApiGenericResponse>> ConfirmAppointment(Guid staffId, Guid companyId,
-        Guid appointmentId, string rowVersion, CancellationToken ct)
+        Guid appointmentId, TimeSpan duration, string rowVersion, CancellationToken ct)
     {
-        await SetAppointmentStatusAsync(staffId, companyId, appointmentId, AppointmentStatus.Confirmed, rowVersion, ct);
-        return OkResponse();
+        await SetAppointmentStateAsync(staffId, companyId, appointmentId, AppointmentStatus.Confirmed, duration,
+            rowVersion, ct);
+        return ApiResponse<ApiGenericResponse>.Ok(ApiGenericResponse.Ok());
     }
 
     public async Task<ApiResponse<ApiGenericResponse>> RejectAppointment(Guid staffId, Guid companyId,
         Guid appointmentId, string rowVersion, CancellationToken ct)
     {
-        await SetAppointmentStatusAsync(staffId, companyId, appointmentId, AppointmentStatus.RejectedByStaff,
+        await SetAppointmentStateAsync(staffId, companyId, appointmentId, AppointmentStatus.RejectedByStaff, null,
             rowVersion, ct);
-        return OkResponse();
+        return ApiResponse<ApiGenericResponse>.Ok(ApiGenericResponse.Ok());
     }
 
     public async Task<ApiResponse<ApiGenericResponse>> CancelAppointment(Guid staffId, Guid companyId,
         Guid appointmentId, string rowVersion, CancellationToken ct)
     {
-        await SetAppointmentStatusAsync(staffId, companyId, appointmentId, AppointmentStatus.CancelledByStaff,
+        await SetAppointmentStateAsync(staffId, companyId, appointmentId, AppointmentStatus.CancelledByStaff, null,
             rowVersion, ct);
-        return OkResponse();
+        return ApiResponse<ApiGenericResponse>.Ok(ApiGenericResponse.Ok());
     }
 
     private async Task<ApiResponse<AppointmentResponseDto[]?>> GetAppointmentsAsync(Guid staffId, Guid? companyId,
         AppointmentStatus targetStatus, CancellationToken ct)
     {
         var apps = await _repo.GetAppointments(staffId, companyId, targetStatus, ct);
-        if (apps == null)
+        if (apps == null || apps.Length == 0)
             return ApiResponse<AppointmentResponseDto[]?>.Ok([]);
 
         var responseDtos = apps
@@ -101,8 +101,8 @@ public class AppointmentsStaff : IAppointmentsStaff
         return ApiResponse<AppointmentResponseDto[]?>.Ok(responseDtos);
     }
 
-    private async Task SetAppointmentStatusAsync(Guid staffId, Guid companyId, Guid appointmentId,
-        AppointmentStatus targetStatus, string rowVersion, CancellationToken ct)
+    private async Task SetAppointmentStateAsync(Guid staffId, Guid companyId, Guid appointmentId,
+        AppointmentStatus targetStatus, TimeSpan? duration, string rowVersion, CancellationToken ct)
     {
         var app = await _repo.GetAppointment(appointmentId, ct);
         if (app == null)
@@ -111,8 +111,16 @@ public class AppointmentsStaff : IAppointmentsStaff
                 ResponseDescriptor.AppointmentIdNotFoundMessage(staffId, companyId, appointmentId));
         }
 
+        if (app.CompanyId != companyId || app.StaffId != staffId)
+        {
+            throw new UnauthorizedAppointmentAccess(ResponseAppCodes.UnauthorizedAppointmentAccess,
+                ResponseDescriptor.UnauthorizedAppointmentAccess(appointmentId, staffId, companyId));
+        }
+
         await _repo.SetOriginalRowVersionAsync(app, rowVersion, ct);
         app.Status = targetStatus;
+        if (duration.HasValue)
+            app.End = app.Start.Add(duration.Value);
         var succeeded = false;
         try
         {
@@ -124,11 +132,5 @@ public class AppointmentsStaff : IAppointmentsStaff
             if (!succeeded)
                 await _repo.ReloadEntityAsync(app, ct);
         }
-    }
-
-    private ApiResponse<ApiGenericResponse> OkResponse()
-    {
-        return ApiResponse<ApiGenericResponse>.Ok(new ApiGenericResponse(ResponseHttpCodes.GenericOkHttpCode(),
-            ResponseDescriptor.GenericOkMessage()));
     }
 }

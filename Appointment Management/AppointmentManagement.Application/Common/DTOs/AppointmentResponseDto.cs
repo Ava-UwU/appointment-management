@@ -1,6 +1,6 @@
 ﻿using AppointmentManagement.Domain.Enums;
 
-namespace AppointmentManagement.Application.AppointmentStaff.DTOs;
+namespace AppointmentManagement.Application.Common.DTOs;
 
 public record AppointmentResponseDto
 {

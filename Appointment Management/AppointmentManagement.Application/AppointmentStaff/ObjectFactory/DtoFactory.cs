@@ -1,4 +1,4 @@
-﻿using AppointmentManagement.Application.AppointmentStaff.DTOs;
+﻿using AppointmentManagement.Application.Common.DTOs;
 using AppointmentManagement.Domain.Entities.Appointments;
 
 namespace AppointmentManagement.Application.AppointmentStaff.ObjectFactory;

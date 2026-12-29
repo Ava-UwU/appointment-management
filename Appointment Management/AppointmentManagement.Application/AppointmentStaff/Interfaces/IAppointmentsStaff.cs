@@ -1,6 +1,4 @@
-﻿using AppointmentManagement.Application.AppointmentStaff.DTOs;
-using AppointmentManagement.Application.Common.DTOs;
-using AppointmentManagement.Domain.Entities.Appointments;
+﻿using AppointmentManagement.Application.Common.DTOs;
 
 namespace AppointmentManagement.Application.AppointmentStaff.Interfaces;
 
@@ -28,7 +26,7 @@ public interface IAppointmentsStaff
         CancellationToken ct);
 
     Task<ApiResponse<ApiGenericResponse>> ConfirmAppointment(Guid staffId, Guid companyId, Guid appointmentId,
-        string rowVersion, CancellationToken ct);
+        TimeSpan duration, string rowVersion, CancellationToken ct);
 
     Task<ApiResponse<ApiGenericResponse>> RejectAppointment(Guid staffId, Guid companyId, Guid appointmentId,
         string rowVersion, CancellationToken ct);

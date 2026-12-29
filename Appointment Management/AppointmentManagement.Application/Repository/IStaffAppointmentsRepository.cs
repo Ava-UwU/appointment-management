@@ -4,7 +4,7 @@ using AppointmentManagement.Domain.Enums;
 
 namespace AppointmentManagement.Application.Repository;
 
-public interface IAppointmentRepository : IBaseRepository
+public interface IStaffAppointmentsRepository : IBaseRepository
 {
     Task<Appointment?> GetAppointment(Guid appointmentId, CancellationToken ct);
     

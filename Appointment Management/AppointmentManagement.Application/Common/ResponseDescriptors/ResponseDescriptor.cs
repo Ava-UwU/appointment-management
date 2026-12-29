@@ -36,4 +36,10 @@ public static class ResponseDescriptor
 
     public static string AppointmentIdNotFoundMessage(Guid staffId, Guid companyId, Guid appointmentId) =>
         $"No appointment was found with id: {appointmentId}, company id: {companyId}, staff id: {staffId}";
+    
+    public static string AppointmentIdNotFoundMessage(Guid appointmentId) =>
+        $"No appointment was found with id: {appointmentId}";
+
+    public static string UnauthorizedAppointmentAccess(Guid appointmentId, Guid staffId, Guid companyId) =>
+        $"Id data of appointment with id: {appointmentId}, is incorrect, staff id or company id are invalid. staff id: {staffId}, company id: {companyId}";
 }
