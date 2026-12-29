@@ -1,6 +1,6 @@
 ﻿using AppointmentManagement.Domain.Entities.Common;
 
-namespace AppointmentManagement.Application.Repository.Repositories.Base;
+namespace AppointmentManagement.Application.Repository.Base;
 
 public interface IBaseRepository
 {

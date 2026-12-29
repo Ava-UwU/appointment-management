@@ -97,6 +97,22 @@ public class StaffAccountChangeSetter
             else
                 settings.ShowPhone = showPhoneProp.GetBoolean();
         }
+        
+        if (root.TryGetProperty("visibleToCustomers", out var visibleToCustomersProp))
+        {
+            if (visibleToCustomersProp.ValueKind == JsonValueKind.Null)
+                settings.VisibleToCustomers = false;
+            else
+                settings.VisibleToCustomers = visibleToCustomersProp.GetBoolean();
+        }
+        
+        if (root.TryGetProperty("visibleToCompanies", out var visibleToCompaniesProp))
+        {
+            if (visibleToCompaniesProp.ValueKind == JsonValueKind.Null)
+                settings.VisibleToCompanies = false;
+            else
+                settings.VisibleToCompanies = visibleToCompaniesProp.GetBoolean();
+        }
 
         if (root.TryGetProperty("canBeAddedToCompany", out var canBeAddedToCompanyProp))
         {

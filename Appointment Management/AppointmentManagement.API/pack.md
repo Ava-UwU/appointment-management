@@ -14,8 +14,6 @@ NUnit
 NUnit.Analyzers
 NUnit3TestAdapter
 
-begin transaction => do operations => save => end transaction | catch exceptions and do transaction.rollback
-
 Successful login	200
 Invalid credentials	401
 Invalid request / validation errors	400

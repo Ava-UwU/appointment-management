@@ -3,12 +3,14 @@
 public record AccountSettingsResponseDto
 {
     public AccountSettingsResponseDto(bool sendEmail, bool sendSms, bool showEmail, bool showPhone,
-        bool canBeAddedToCompany)
+        bool visibleToCustomers, bool visibleToCompanies, bool canBeAddedToCompany)
     {
         SendEmail = sendEmail;
         SendSms = sendSms;
         ShowEmail = showEmail;
         ShowPhone = showPhone;
+        VisibleToCustomers = visibleToCustomers;
+        VisibleToCompanies = visibleToCompanies;
         CanBeAddedToCompany = canBeAddedToCompany;
     }
 
@@ -16,5 +18,7 @@ public record AccountSettingsResponseDto
     public bool SendSms { get; set; }
     public bool ShowEmail { get; set; }
     public bool ShowPhone { get; set; }
+    public bool VisibleToCustomers { get; set; }
+    public bool VisibleToCompanies { get; set; }
     public bool CanBeAddedToCompany { get; set; }
 }

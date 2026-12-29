@@ -1,8 +1,8 @@
-﻿using AppointmentManagement.Application.Repository.Repositories.Base;
+﻿using AppointmentManagement.Application.Repository.Base;
 using AppointmentManagement.Domain.Entities.Schedules;
 using AppointmentManagement.Domain.Enums;
 
-namespace AppointmentManagement.Application.Repository.Repositories;
+namespace AppointmentManagement.Application.Repository;
 
 public interface IStaffSchRepository : IBaseRepository
 {

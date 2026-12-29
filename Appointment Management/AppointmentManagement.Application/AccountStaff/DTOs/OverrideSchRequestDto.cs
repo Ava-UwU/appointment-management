@@ -2,7 +2,7 @@
 
 namespace AppointmentManagement.Application.AccountStaff.DTOs;
 
-public class OverrideSchRequestDto
+public record OverrideSchRequestDto
 {
     [Required] public Guid CompanyId { get; set; }
     [Required] public DateOnly[] Dates { get; set; } = [];

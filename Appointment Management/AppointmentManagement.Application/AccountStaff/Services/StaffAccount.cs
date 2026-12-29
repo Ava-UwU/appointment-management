@@ -5,11 +5,12 @@ using AppointmentManagement.Application.AccountStaff.Interfaces;
 using AppointmentManagement.Application.AccountStaff.ObjectFactory;
 using AppointmentManagement.Application.Common.DTOs;
 using AppointmentManagement.Application.Common.Exceptions;
-using AppointmentManagement.Application.Common.Exceptions.Descriptors;
 using AppointmentManagement.Application.Common.Interfaces;
-using AppointmentManagement.Application.Repository.Repositories;
+using AppointmentManagement.Application.Common.ResponseDescriptors;
+using AppointmentManagement.Application.Repository;
 using AppointmentManagement.Domain.Entities.Settings;
 using AppointmentManagement.Domain.Entities.Users;
+using AppointmentManagement.Domain.Enums;
 using Microsoft.Extensions.Logging;
 using EntityFactory = AppointmentManagement.Application.Auth.Staff.ObjectFactory.EntityFactory;
 
@@ -43,18 +44,68 @@ public class StaffAccount : IStaffAccount
         return ApiResponse<AccountSettingsResponseDto>.Ok(responseDto);
     }
 
+    public async Task<ApiResponse<CompanyProfileResponseDto>> GetCompanyProfileAsync(Guid companyId,
+        CancellationToken ct)
+    {
+        var company = await _repo.GetCompanyProfileAsync(companyId, ct);
+        if (company == null)
+        {
+            var message = ResponseDescriptor.CompanyWithIdNotFound(companyId);
+            throw new CompanyIdNotFound(ResponseAppCodes.CompanyIdNotFound, message);
+        }
+
+        var responseDto = DtoFactory.CreateDtoFromEntity(company);
+        return ApiResponse<CompanyProfileResponseDto>.Ok(responseDto);
+    }
+
     public async Task<ApiResponse<CompanySettingsResponseDto>> GetCompanySettingsAsync(Guid staffId, Guid companyId,
         CancellationToken ct)
     {
         var settings = await _repo.GetCompanySettingsAsync(staffId, companyId, ct);
         if (settings == null)
         {
-            var message = ExceptionDescriptor.StaffCompanySettingsNotFoundMessage(staffId, companyId);
-            throw new StaffCompanySettingsNotFound(ExceptionCodes.StaffCompanySettingsNotFound, message);
+            var message = ResponseDescriptor.StaffCompanySettingsNotFoundMessage(staffId, companyId);
+            throw new StaffCompanySettingsNotFound(ResponseAppCodes.StaffCompanySettingsNotFound, message);
         }
 
         var response = DtoFactory.CreateDtoFromEntity(settings);
         return ApiResponse<CompanySettingsResponseDto>.Ok(response);
+    }
+
+    public async Task<ApiResponse<CompanyProfileResponseDto[]>> GetCompaniesAsync(Guid staffId, CancellationToken ct)
+    {
+        var companies = await _repo.GetStaffCompaniesAsync(staffId, ct);
+        if (companies == null || companies.Length == 0)
+            return ApiResponse<CompanyProfileResponseDto[]>.Ok([]);
+
+        var dtos = companies.Select(DtoFactory.CreateDtoFromEntity).ToArray();
+        return ApiResponse<CompanyProfileResponseDto[]>.Ok(dtos);
+    }
+
+    public async Task<ApiResponse<ApiGenericResponse>> LeaveCompany(Guid staffId, Guid companyId, CancellationToken ct)
+    {
+        var role = await _repo.GetStaffCompanyRoleAsync(staffId, companyId, ct);
+        if (role == null)
+        {
+            var message = ResponseDescriptor.StaffCompanyRoleNotFound(staffId, companyId);
+            throw new StaffCompanyRoleNotFound(ResponseAppCodes.StaffCompanyRoleNotFound, message);
+        }
+
+        if (role.Role == CompanyRole.Staff)
+        {
+            await _repo.DeleteStaffCompanyRoleAsync(role, ct);
+            await _repo.SaveAsync(ct);
+            var response = new ApiGenericResponse(ResponseHttpCodes.GenericOkHttpCode(),
+                ResponseDescriptor.GenericOkMessage());
+            return ApiResponse<ApiGenericResponse>.Ok(response);
+        }
+
+        var errors = new[]
+        {
+            new ApiError(ResponseHttpCodes.UnauthorizedHttpCode(),
+                ResponseDescriptor.CompanyRoleNotAuthorizedForAction(role.Role))
+        };
+        return ApiResponse<ApiGenericResponse>.Fail(errors);
     }
 
     public async Task<ApiResponse<ProfileResponseDto>> UpdateProfileAsync(Guid staffId, JsonDocument dto,
@@ -145,8 +196,8 @@ public class StaffAccount : IStaffAccount
                 await _repo.ReloadEntityAsync(settings, ct);
         }
 
-        var statusCode = ExceptionDescriptor.GenericOkStatusCode();
-        var m = ExceptionDescriptor.GenericOkMessage();
+        var statusCode = ResponseHttpCodes.GenericOkHttpCode();
+        var m = ResponseDescriptor.GenericOkMessage();
         var responseDto = new ApiGenericResponse(statusCode, m);
         return ApiResponse<ApiGenericResponse>.Ok(responseDto);
     }
@@ -156,8 +207,8 @@ public class StaffAccount : IStaffAccount
         var profile = await _repo.GetProfileByIdAsync(staffId, ct);
         if (profile == null)
         {
-            var message = ExceptionDescriptor.AccountIdNotFoundMessage(staffId);
-            throw new UserAccountNotFound(ExceptionCodes.AccountIdNotFound, message);
+            var message = ResponseDescriptor.AccountIdNotFoundMessage(staffId);
+            throw new UserAccountIdNotFound(ResponseAppCodes.AccountIdNotFound, message);
         }
 
         return profile;
@@ -168,8 +219,8 @@ public class StaffAccount : IStaffAccount
         var settings = await _repo.GetSettingsAsync(staffId, ct);
         if (settings == null)
         {
-            var message = ExceptionDescriptor.UserSettingNotFoundMessage(staffId);
-            var ex = new UserAccountSettingNotFound(ExceptionCodes.CustomerSettingNotFound, message);
+            var message = ResponseDescriptor.UserSettingNotFoundMessage(staffId);
+            var ex = new UserAccountSettingNotFound(ResponseAppCodes.CustomerSettingNotFound, message);
             _logger.LogError(ex, ex.Message);
 
             settings = EntityFactory.CreateDefaultSettings(staffId);
@@ -185,8 +236,8 @@ public class StaffAccount : IStaffAccount
         var settings = await _repo.GetCompanySettingsAsync(staffId, companyId, ct);
         if (settings == null)
         {
-            var message = ExceptionDescriptor.StaffCompanySettingsNotFoundMessage(staffId, companyId);
-            var ex = new StaffCompanySettingsNotFound(ExceptionCodes.StaffCompanySettingsNotFound, message);
+            var message = ResponseDescriptor.StaffCompanySettingsNotFoundMessage(staffId, companyId);
+            var ex = new StaffCompanySettingsNotFound(ResponseAppCodes.StaffCompanySettingsNotFound, message);
             _logger.LogError(ex, ex.Message);
 
             settings = EntityFactory.CreateDefaultStaffCompanySettings(staffId, companyId);

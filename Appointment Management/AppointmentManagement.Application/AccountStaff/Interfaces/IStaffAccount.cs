@@ -10,8 +10,14 @@ public interface IStaffAccount
     
     Task<ApiResponse<AccountSettingsResponseDto>> GetAccountSettingsAsync(Guid staffId, CancellationToken ct);
 
+    Task<ApiResponse<CompanyProfileResponseDto>> GetCompanyProfileAsync(Guid companyId, CancellationToken ct);
+    
     Task<ApiResponse<CompanySettingsResponseDto>> GetCompanySettingsAsync(Guid staffId, Guid companyId,
         CancellationToken ct);
+
+    Task<ApiResponse<CompanyProfileResponseDto[]>> GetCompaniesAsync(Guid staffId, CancellationToken ct);
+
+    Task<ApiResponse<ApiGenericResponse>> LeaveCompany(Guid staffId, Guid companyId, CancellationToken ct);
 
     Task<ApiResponse<ProfileResponseDto>> UpdateProfileAsync(Guid staffId, JsonDocument dto, string rowVersion,
         CancellationToken ct);

@@ -1,8 +1,8 @@
-﻿using AppointmentManagement.Application.Repository.Repositories.Base;
+﻿using AppointmentManagement.Application.Repository.Base;
 using AppointmentManagement.Domain.Entities.Settings;
 using AppointmentManagement.Domain.Entities.Users;
 
-namespace AppointmentManagement.Application.Repository.Repositories;
+namespace AppointmentManagement.Application.Repository;
 
 public interface ICustomerAccountRepository : IBaseRepository
 {

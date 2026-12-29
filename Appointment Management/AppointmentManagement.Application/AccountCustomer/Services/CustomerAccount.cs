@@ -6,10 +6,9 @@ using AppointmentManagement.Application.AccountCustomer.ObjectFactory;
 using AppointmentManagement.Application.Auth.Customer.ObjectFactory;
 using AppointmentManagement.Application.Common.DTOs;
 using AppointmentManagement.Application.Common.Exceptions;
-using AppointmentManagement.Application.Common.Exceptions.Descriptors;
 using AppointmentManagement.Application.Common.Interfaces;
+using AppointmentManagement.Application.Common.ResponseDescriptors;
 using AppointmentManagement.Application.Repository;
-using AppointmentManagement.Application.Repository.Repositories;
 using AppointmentManagement.Domain.Entities.Settings;
 using AppointmentManagement.Domain.Entities.Users;
 using Microsoft.Extensions.Logging;
@@ -110,8 +109,8 @@ public class CustomerAccount : ICustomerAccount
                 await _repo.ReloadEntityAsync(settings, ct);
         }
 
-        var statusCode = ExceptionDescriptor.GenericOkStatusCode();
-        var m = ExceptionDescriptor.GenericOkMessage();
+        var statusCode = ResponseHttpCodes.GenericOkHttpCode();
+        var m = ResponseDescriptor.GenericOkMessage();
         var responseDto = new ApiGenericResponse(statusCode, m);
         return ApiResponse<ApiGenericResponse>.Ok(responseDto);
     }
@@ -121,8 +120,8 @@ public class CustomerAccount : ICustomerAccount
         var profile = await _repo.GetProfileByIdAsync(customerId, ct);
         if (profile == null)
         {
-            var message = ExceptionDescriptor.AccountIdNotFoundMessage(customerId);
-            throw new UserAccountNotFound(ExceptionCodes.AccountIdNotFound, message);
+            var message = ResponseDescriptor.AccountIdNotFoundMessage(customerId);
+            throw new UserAccountIdNotFound(ResponseAppCodes.AccountIdNotFound, message);
         }
 
         return profile;
@@ -133,8 +132,8 @@ public class CustomerAccount : ICustomerAccount
         var settings = await _repo.GetSettingsAsync(customerId, ct);
         if (settings == null)
         {
-            var message = ExceptionDescriptor.UserSettingNotFoundMessage(customerId);
-            var ex = new UserAccountSettingNotFound(ExceptionCodes.CustomerSettingNotFound, message);
+            var message = ResponseDescriptor.UserSettingNotFoundMessage(customerId);
+            var ex = new UserAccountSettingNotFound(ResponseAppCodes.CustomerSettingNotFound, message);
             _logger.LogError(ex, ex.Message);
 
             settings = EntityFactory.CreateDefaultSettings(customerId);

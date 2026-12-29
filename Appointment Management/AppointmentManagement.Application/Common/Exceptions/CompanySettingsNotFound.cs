@@ -1,8 +1,8 @@
 ﻿namespace AppointmentManagement.Application.Common.Exceptions;
 
-public class UserAccountNotFound : ApplicationException
+public class CompanySettingsNotFound : ApplicationException
 {
-    public UserAccountNotFound(string exceptionCode, string message, string? details = null,
+    public CompanySettingsNotFound(string exceptionCode, string message, string? details = null,
         Exception? innerException = null) : base(exceptionCode, message, details, innerException)
     {
     }

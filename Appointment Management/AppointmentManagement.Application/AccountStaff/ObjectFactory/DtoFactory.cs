@@ -1,4 +1,6 @@
 ﻿using AppointmentManagement.Application.AccountStaff.DTOs;
+using AppointmentManagement.Application.Common.DTOs;
+using AppointmentManagement.Domain.Entities.Company;
 using AppointmentManagement.Domain.Entities.Schedules;
 using AppointmentManagement.Domain.Entities.Settings;
 using AppointmentManagement.Domain.Entities.Users;
@@ -15,7 +17,7 @@ public static class DtoFactory
     public static AccountSettingsResponseDto CreateDtoFromEntity(StaffAccountSettings entity)
     {
         return new AccountSettingsResponseDto(entity.SendEmail, entity.SendSms, entity.ShowEmail, entity.ShowPhone,
-            entity.CanBeAddedToCompany);
+            entity.VisibleToCustomers, entity.VisibleToCompanies, entity.CanBeAddedToCompany);
     }
 
     public static CompanySettingsResponseDto CreateDtoFromEntity(StaffCompanySettings entity)
@@ -35,5 +37,10 @@ public static class DtoFactory
         var starts = entity.Slots.Select(a => a.Start).ToArray();
         var ends = entity.Slots.Select(a => a.End).ToArray();
         return new OverrideSchResponseDto(entity.Id, entity.CompanyId, entity.OffDay, entity.Date, starts, ends);
+    }
+
+    public static CompanyProfileResponseDto CreateDtoFromEntity(Company company)
+    {
+        return new CompanyProfileResponseDto(company.Name, company.Description, company.Staff.Count);
     }
 }

@@ -4,7 +4,7 @@ using AppointmentManagement.Application.AccountStaff.Interfaces;
 using AppointmentManagement.Application.AccountStaff.ObjectFactory;
 using AppointmentManagement.Application.Common.DTOs;
 using AppointmentManagement.Application.Common.Interfaces;
-using AppointmentManagement.Application.Repository.Repositories;
+using AppointmentManagement.Application.Repository;
 using AppointmentManagement.Domain.Entities.Schedules;
 using Microsoft.Extensions.Logging;
 

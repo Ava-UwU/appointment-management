@@ -3,10 +3,9 @@ using AppointmentManagement.Application.Auth.Staff.Interfaces;
 using AppointmentManagement.Application.Auth.Staff.ObjectFactory;
 using AppointmentManagement.Application.Common.DTOs;
 using AppointmentManagement.Application.Common.Exceptions;
-using AppointmentManagement.Application.Common.Exceptions.Descriptors;
 using AppointmentManagement.Application.Common.Interfaces;
+using AppointmentManagement.Application.Common.ResponseDescriptors;
 using AppointmentManagement.Application.Repository;
-using AppointmentManagement.Application.Repository.Repositories;
 
 namespace AppointmentManagement.Application.Auth.Staff.Services;
 
@@ -32,8 +31,8 @@ public class StaffAuth : IStaffAuth
         var account = await GetProfileByEmailAsync(dto.Email, ct);
         if (account == null)
         {
-            var statusCode = ExceptionDescriptor.AccountNotFoundCode();
-            var message = ExceptionDescriptor.AccountEmailNotFoundMessage(dto.Email);
+            var statusCode = ResponseHttpCodes.ResourceNotFoundHttpCode();
+            var message = ResponseDescriptor.AccountEmailNotFoundMessage(dto.Email);
             var nullErrors = new[]
             {
                 new ApiError(statusCode, message)
@@ -44,8 +43,8 @@ public class StaffAuth : IStaffAuth
         var settings = await _accountRepo.GetSettingsAsync(account.Id, ct);
         if (settings == null)
         {
-            var message = ExceptionDescriptor.UserSettingNotFoundMessage(account.Id);
-            throw new UserAccountSettingNotFound(ExceptionCodes.StaffSettingNotFound, message);
+            var message = ResponseDescriptor.UserSettingNotFoundMessage(account.Id);
+            throw new UserAccountSettingNotFound(ResponseAppCodes.StaffSettingNotFound, message);
         }
 
         var validPass = _passwordService.VerifyHash(dto.Password, settings.PassHash);
@@ -57,8 +56,8 @@ public class StaffAuth : IStaffAuth
             return ApiResponse<LoginResponseDto>.Ok(responseDto);
         }
 
-        var ipStatusCode = ExceptionDescriptor.InvalidPasswordCode();
-        var ipMessage = ExceptionDescriptor.InvalidPasswordMessage();
+        var ipStatusCode = ResponseHttpCodes.InvalidPasswordHttpCode();
+        var ipMessage = ResponseDescriptor.InvalidPasswordMessage();
         var passErrors = new[]
         {
             new ApiError(ipStatusCode, ipMessage)
@@ -72,8 +71,8 @@ public class StaffAuth : IStaffAuth
         var existingAccount = await GetProfileByEmailAsync(dto.Email, ct);
         if (existingAccount != null)
         {
-            var statusCode = ExceptionDescriptor.AccountAlreadyExistsCode();
-            var message = ExceptionDescriptor.AccountAlreadyExistsMessage();
+            var statusCode = ResponseHttpCodes.ResourceAlreadyExistsHttpCode();
+            var message = ResponseDescriptor.AccountAlreadyExistsMessage();
             var existingErrors = new[]
             {
                 new ApiError(statusCode, message)

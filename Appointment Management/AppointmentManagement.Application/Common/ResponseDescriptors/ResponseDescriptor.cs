@@ -1,0 +1,36 @@
+﻿using AppointmentManagement.Domain.Enums;
+
+namespace AppointmentManagement.Application.Common.ResponseDescriptors;
+
+public static class ResponseDescriptor
+{
+    public static string GenericOkMessage() => "Operation successful";
+
+    public static string AccountEmailNotFoundMessage(string email) => $"No account was found with email: {email}";
+
+    public static string AccountIdNotFoundMessage(Guid id) => $"No account was found with id: {id}";
+
+    public static string UserSettingNotFoundMessage(Guid accountId) =>
+        $"No account setting was found with account id: {accountId}";
+
+    public static string StaffCompanySettingsNotFoundMessage(Guid staffId, Guid companyId) =>
+        $"No company settings was found for staff: {staffId} on company: {companyId}";
+
+    public static string CompanyWithIdNotFound(Guid companyId) => $"No company was found with id: {companyId}";
+
+    public static string StaffCompanyRoleNotFound(Guid staffId, Guid companyId) =>
+        $"No role data found for staff: {staffId} on company: {companyId}";
+
+    public static string InvalidPasswordMessage() => "Entered password is invalid";
+
+    public static string AccountAlreadyExistsMessage() => "An account with the provided email already exists";
+
+    public static string CompanyRoleNotAuthorizedForAction(CompanyRole role) =>
+        $"Company staff with role: {role}, can not do this action";
+
+    public static string CompanySettingsNotFoundMessage(Guid companyId) =>
+        $"No settings found for company with id: {companyId}";
+
+    public static string AccountAlreadyCompanyMember(Guid staffId, Guid companyId) =>
+        $"Account with id: {staffId}, is already a member of company with id: {companyId}";
+}
