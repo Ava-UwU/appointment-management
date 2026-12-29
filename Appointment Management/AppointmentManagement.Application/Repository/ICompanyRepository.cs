@@ -16,5 +16,4 @@ public interface ICompanyRepository : IBaseRepository
     Task DeleteCompanyAsync(Company company, CancellationToken ct);
     Task DeleteCompanySettingsAsync(Guid companyId, CancellationToken ct);
     Task DeleteStaffCompanySettingsAsync(Guid staffId, Guid companyId, CancellationToken ct);
-    Task SaveAsync(CancellationToken ct);
 }

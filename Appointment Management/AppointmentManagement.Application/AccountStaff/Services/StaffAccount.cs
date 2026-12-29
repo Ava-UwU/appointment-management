@@ -120,7 +120,7 @@ public class StaffAccount : IStaffAccount
         var succeeded = false;
         try
         {
-            _accountRepo.SetOriginalRowVersion(account, rowVersion, ct);
+            await _accountRepo.SetOriginalRowVersionAsync(account, rowVersion, ct);
             var setter = new StaffAccountChangeSetter();
             setter.ApplyProfileChanges(account, dto);
             await _accountRepo.SaveAsync(ct);
@@ -143,7 +143,7 @@ public class StaffAccount : IStaffAccount
         var succeeded = false;
         try
         {
-            _accountRepo.SetOriginalRowVersion(settings, rowVersion, ct);
+            await _accountRepo.SetOriginalRowVersionAsync(settings, rowVersion, ct);
             var setter = new StaffAccountChangeSetter();
             setter.ApplySettingsChanges(settings, dto);
             await _accountRepo.SaveAsync(ct);
@@ -166,7 +166,7 @@ public class StaffAccount : IStaffAccount
         var succeeded = false;
         try
         {
-            _accountRepo.SetOriginalRowVersion(settings, rowVersion, ct);
+            await _accountRepo.SetOriginalRowVersionAsync(settings, rowVersion, ct);
             var setter = new StaffAccountChangeSetter();
             setter.ApplySettingsChanges(settings, dto);
             await _accountRepo.SaveAsync(ct);
@@ -189,7 +189,7 @@ public class StaffAccount : IStaffAccount
         var succeeded = false;
         try
         {
-            _accountRepo.SetOriginalRowVersion(settings, rowVersion, ct);
+            await _accountRepo.SetOriginalRowVersionAsync(settings, rowVersion, ct);
             var hash = _passwordService.Hash(dto.NewPassword);
             settings.PassHash = hash;
             await _accountRepo.SaveAsync(ct);

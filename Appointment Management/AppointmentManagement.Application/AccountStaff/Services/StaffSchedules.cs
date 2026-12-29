@@ -66,7 +66,7 @@ public class StaffSchedules : IStaffSchedules
         }
 
         if (!addSch)
-            _repo.SetOriginalRowVersion(sch, rowVersion, ct);
+            await _repo.SetOriginalRowVersionAsync(sch, rowVersion, ct);
         SetTimeslotSchId(timeslots, sch.Id);
         var succeeded = false;
         try
@@ -130,7 +130,7 @@ public class StaffSchedules : IStaffSchedules
         }
 
         if (!addSch)
-            _repo.SetOriginalRowVersion(sch, rowVersion, ct);
+            await _repo.SetOriginalRowVersionAsync(sch, rowVersion, ct);
         SetTimeslotSchId(timeslots, sch.Id);
         var succeeded = false;
         try

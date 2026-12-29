@@ -12,5 +12,4 @@ public interface IStaffAccountRepository : IBaseRepository
     Task<bool> StaffExistsAsync(Guid staffId, CancellationToken ct);
     Task AddProfileAsync(Staff staff, CancellationToken ct);
     Task AddSettingsAsync(StaffAccountSettings staffSettings, CancellationToken ct);
-    Task SaveAsync(CancellationToken ct);
 }

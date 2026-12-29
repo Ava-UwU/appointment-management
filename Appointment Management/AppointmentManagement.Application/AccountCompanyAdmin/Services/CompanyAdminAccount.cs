@@ -117,7 +117,7 @@ public class CompanyAdminAccount : ICompanyAdminAccount
         if (!authResult.Success)
             return ApiResponse<CompanyProfileResponseDto>.Fail(authResult.Errors);
 
-        _companyRepo.SetOriginalRowVersion(company, rowVersion, ct);
+        await _companyRepo.SetOriginalRowVersionAsync(company, rowVersion, ct);
         var setter = new CompanyChangeSetter();
         setter.ApplyChanges(company, dto);
         var succeeded = false;
@@ -150,7 +150,7 @@ public class CompanyAdminAccount : ICompanyAdminAccount
             await _companyRepo.AddCompanySettingsAsync(settings, ct);
         }
 
-        _companyRepo.SetOriginalRowVersion(settings, rowVersion, ct);
+        await _companyRepo.SetOriginalRowVersionAsync(settings, rowVersion, ct);
         var setter = new CompanyChangeSetter();
         setter.ApplyChanges(settings, dto);
         var succeeded = false;
@@ -255,7 +255,7 @@ public class CompanyAdminAccount : ICompanyAdminAccount
 
         if (role.Role != newRole)
         {
-            _companyRepo.SetOriginalRowVersion(role, rowVersion, ct);
+            await _companyRepo.SetOriginalRowVersionAsync(role, rowVersion, ct);
             role.Role = newRole;
             var succeeded = false;
             try

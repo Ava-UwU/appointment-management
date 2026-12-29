@@ -33,4 +33,7 @@ public static class ResponseDescriptor
 
     public static string AccountAlreadyCompanyMember(Guid staffId, Guid companyId) =>
         $"Account with id: {staffId}, is already a member of company with id: {companyId}";
+
+    public static string AppointmentIdNotFoundMessage(Guid staffId, Guid companyId, Guid appointmentId) =>
+        $"No appointment was found with id: {appointmentId}, company id: {companyId}, staff id: {staffId}";
 }

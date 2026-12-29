@@ -51,7 +51,7 @@ public class CustomerAccount : ICustomerAccount
         var succeeded = false;
         try
         {
-            _repo.SetOriginalRowVersion(account, rowVersion, ct);
+            await _repo.SetOriginalRowVersionAsync(account, rowVersion, ct);
             var setter = new CustomerAccountChangeSetter();
             setter.ApplyProfileChanges(account, dto);
             await _repo.SaveAsync(ct);
@@ -74,7 +74,7 @@ public class CustomerAccount : ICustomerAccount
         var succeeded = false;
         try
         {
-            _repo.SetOriginalRowVersion(settings, rowVersion, ct);
+            await _repo.SetOriginalRowVersionAsync(settings, rowVersion, ct);
             var setter = new CustomerAccountChangeSetter();
             setter.ApplySettingsChanges(settings, dto);
             await _repo.SaveAsync(ct);
@@ -97,7 +97,7 @@ public class CustomerAccount : ICustomerAccount
         var succeeded = false;
         try
         {
-            _repo.SetOriginalRowVersion(settings, rowVersion, ct);
+            await _repo.SetOriginalRowVersionAsync(settings, rowVersion, ct);
             var hash = _passwordService.Hash(dto.NewPassword);
             settings.PassHash = hash;
             await _repo.SaveAsync(ct);

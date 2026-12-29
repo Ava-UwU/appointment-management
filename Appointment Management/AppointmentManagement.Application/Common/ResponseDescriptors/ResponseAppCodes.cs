@@ -9,4 +9,5 @@ public static class ResponseAppCodes
     public const string CompanyIdNotFound = "COMPANY_ID_NOT_FOUND";
     public const string StaffCompanyRoleNotFound = "STAFF_COMPANY_ROLE_NOT_FOUND";
     public const string CompanySettingsNotFound = "COMPANY_SETTING_NOT_FOUND";
+    public const string AppointmentIdNotFound = "APPOINTMENT_ID_NOT_FOUND";
 }

@@ -11,5 +11,4 @@ public interface ICustomerAccountRepository : IBaseRepository
     Task<CustomerAccountSettings?> GetSettingsAsync(Guid customerId, CancellationToken ct);
     Task AddProfileAsync(Customer customer, CancellationToken ct);
     Task AddSettingsAsync(CustomerAccountSettings customerSettings, CancellationToken ct);
-    Task SaveAsync(CancellationToken ct);
 }
