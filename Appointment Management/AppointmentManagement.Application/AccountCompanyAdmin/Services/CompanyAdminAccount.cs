@@ -8,9 +8,7 @@ using AppointmentManagement.Application.Common.Exceptions;
 using AppointmentManagement.Application.Common.Interfaces;
 using AppointmentManagement.Application.Common.ResponseDescriptors;
 using AppointmentManagement.Application.Repository;
-using AppointmentManagement.Application.Repository.Aggregates;
 using AppointmentManagement.Domain.Entities.Company;
-using AppointmentManagement.Domain.Entities.Users;
 using AppointmentManagement.Domain.Enums;
 using Microsoft.Extensions.Logging;
 using EntityFactory = AppointmentManagement.Application.AccountCompanyAdmin.ObjectFactory.EntityFactory;
@@ -33,16 +31,18 @@ public class CompanyAdminAccount : ICompanyAdminAccount
         public ApiError[]? Errors { get; init; }
     }
 
-    private readonly ICompanyRepository _repo;
-    private readonly IStaffAccountRepository _staffAccountRepo;
+    private readonly ICompanyRepository _companyRepo;
+    private readonly IStaffAccountRepository _accountRepo;
+    private readonly IRoleRepository _roleRepo;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<CompanyAdminAccount> _logger;
 
-    public CompanyAdminAccount(ICompanyRepository repo, IStaffAccountRepository staffAccountRepo,
-        IUnitOfWork unitOfWork, ILogger<CompanyAdminAccount> logger)
+    public CompanyAdminAccount(ICompanyRepository companyRepo, IStaffAccountRepository accountRepo,
+        IRoleRepository roleRepo, IUnitOfWork unitOfWork, ILogger<CompanyAdminAccount> logger)
     {
-        _repo = repo;
-        _staffAccountRepo = staffAccountRepo;
+        _companyRepo = companyRepo;
+        _accountRepo = accountRepo;
+        _roleRepo = roleRepo;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -50,7 +50,7 @@ public class CompanyAdminAccount : ICompanyAdminAccount
     public async Task<ApiResponse<CompanySettingsResponseDto>> GetCompanySettingsAsync(Guid adminId, Guid companyId,
         CancellationToken ct)
     {
-        var settings = await _repo.GetCompanySettingsAsync(companyId, ct);
+        var settings = await _companyRepo.GetCompanySettingsAsync(companyId, ct);
         if (settings == null)
         {
             var message = ResponseDescriptor.CompanySettingsNotFoundMessage(companyId);
@@ -58,7 +58,7 @@ public class CompanyAdminAccount : ICompanyAdminAccount
             _logger.LogError(ex, ex.Message);
 
             settings = EntityFactory.CreateDefaultCompanySettingsEntity(companyId);
-            await _repo.AddCompanySettingsAsync(settings, ct);
+            await _companyRepo.AddCompanySettingsAsync(settings, ct);
         }
 
         var responseDto = ObjectFactory.DtoFactory.CreateDtoFromEntity(settings);
@@ -80,9 +80,9 @@ public class CompanyAdminAccount : ICompanyAdminAccount
         var role = EntityFactory.CreateRoleEntity(adminId, company.Id, CompanyRole.Admin);
 
         var transaction = await _unitOfWork.BeginTransactionAsync(ct);
-        await _repo.AddCompanyAsync(company, ct);
-        await _repo.AddCompanySettingsAsync(settings, ct);
-        await _repo.AddCompanyRoleAsync(role, ct);
+        await _companyRepo.AddCompanyAsync(company, ct);
+        await _companyRepo.AddCompanySettingsAsync(settings, ct);
+        await _roleRepo.AddRoleAsync(role, ct);
         await _unitOfWork.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 
@@ -98,9 +98,9 @@ public class CompanyAdminAccount : ICompanyAdminAccount
             return ApiResponse<ApiGenericResponse>.Fail(authResult.Errors);
 
         var transaction = await _unitOfWork.BeginTransactionAsync(ct);
-        await _repo.DeleteCompanyAsync(company, ct);
-        await _repo.DeleteCompanySettingsAsync(companyId, ct);
-        await _repo.DeleteCompanyRolesAsync(company, ct);
+        await _companyRepo.DeleteCompanyAsync(company, ct);
+        await _companyRepo.DeleteCompanySettingsAsync(companyId, ct);
+        await _roleRepo.DeleteAllRolesAsync(company, ct);
         await _unitOfWork.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 
@@ -117,19 +117,19 @@ public class CompanyAdminAccount : ICompanyAdminAccount
         if (!authResult.Success)
             return ApiResponse<CompanyProfileResponseDto>.Fail(authResult.Errors);
 
-        _repo.SetOriginalRowVersion(company, rowVersion, ct);
+        _companyRepo.SetOriginalRowVersion(company, rowVersion, ct);
         var setter = new CompanyChangeSetter();
         setter.ApplyChanges(company, dto);
         var succeeded = false;
         try
         {
-            await _repo.SaveAsync(ct);
+            await _companyRepo.SaveAsync(ct);
             succeeded = true;
         }
         finally
         {
             if (!succeeded)
-                await _repo.ReloadEntityAsync(company, ct);
+                await _companyRepo.ReloadEntityAsync(company, ct);
         }
 
         var responseDto = DtoFactory.CreateDtoFromEntity(company);
@@ -139,7 +139,7 @@ public class CompanyAdminAccount : ICompanyAdminAccount
     public async Task<ApiResponse<CompanySettingsResponseDto>> UpdateCompanySettingsAsync(Guid adminId,
         Guid companyId, JsonDocument dto, string rowVersion, CancellationToken ct)
     {
-        var settings = await _repo.GetCompanySettingsAsync(companyId, ct);
+        var settings = await _companyRepo.GetCompanySettingsAsync(companyId, ct);
         if (settings == null)
         {
             var message = ResponseDescriptor.CompanySettingsNotFoundMessage(companyId);
@@ -147,22 +147,22 @@ public class CompanyAdminAccount : ICompanyAdminAccount
             _logger.LogError(ex, ex.Message);
 
             settings = EntityFactory.CreateDefaultCompanySettingsEntity(companyId);
-            await _repo.AddCompanySettingsAsync(settings, ct);
+            await _companyRepo.AddCompanySettingsAsync(settings, ct);
         }
 
-        _repo.SetOriginalRowVersion(settings, rowVersion, ct);
+        _companyRepo.SetOriginalRowVersion(settings, rowVersion, ct);
         var setter = new CompanyChangeSetter();
         setter.ApplyChanges(settings, dto);
         var succeeded = false;
         try
         {
-            await _repo.SaveAsync(ct);
+            await _companyRepo.SaveAsync(ct);
             succeeded = true;
         }
         finally
         {
             if (!succeeded)
-                await _repo.ReloadEntityAsync(settings, ct);
+                await _companyRepo.ReloadEntityAsync(settings, ct);
         }
 
         var responseDto = ObjectFactory.DtoFactory.CreateDtoFromEntity(settings);
@@ -176,26 +176,26 @@ public class CompanyAdminAccount : ICompanyAdminAccount
         if (!authResult.Success)
             return ApiResponse<StaffProfileResponseDto[]>.Fail(authResult.Errors);
 
-        var staffExists = await _staffAccountRepo.StaffExistsAsync(staffId, ct);
+        var staffExists = await _accountRepo.StaffExistsAsync(staffId, ct);
         if (!staffExists)
         {
             throw new UserAccountIdNotFound(ResponseAppCodes.AccountIdNotFound,
                 ResponseDescriptor.AccountIdNotFoundMessage(staffId));
         }
-        
-        var isMember = await _repo.RoleExists(staffId, companyId, ct);
+
+        var isMember = await _roleRepo.RoleExists(staffId, companyId, ct);
         if (!isMember)
         {
             var role = EntityFactory.CreateRoleEntity(staffId, companyId, CompanyRole.Staff);
             var staffCompanySettings =
                 Auth.Staff.ObjectFactory.EntityFactory.CreateDefaultStaffCompanySettings(staffId, companyId);
             var transaction = await _unitOfWork.BeginTransactionAsync(ct);
-            await _repo.AddCompanyRoleAsync(role, ct);
-            await _staffAccountRepo.AddCompanySettingsAsync(staffCompanySettings, ct);
+            await _roleRepo.AddRoleAsync(role, ct);
+            await _companyRepo.AddStaffCompanySettingsAsync(staffCompanySettings, ct);
             await _unitOfWork.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
         }
-        
+
         var data = await GetStaffProfilesAsync(companyId, ct);
         return ApiResponse<StaffProfileResponseDto[]>.Ok(data);
     }
@@ -207,23 +207,23 @@ public class CompanyAdminAccount : ICompanyAdminAccount
         if (!authResult.Success)
             return ApiResponse<StaffProfileResponseDto[]>.Fail(authResult.Errors);
 
-        var staffExists = await _staffAccountRepo.StaffExistsAsync(staffId, ct);
+        var staffExists = await _accountRepo.StaffExistsAsync(staffId, ct);
         if (!staffExists)
         {
             throw new UserAccountIdNotFound(ResponseAppCodes.AccountIdNotFound,
                 ResponseDescriptor.AccountIdNotFoundMessage(staffId));
         }
-        
-        var isMember = await _repo.RoleExists(staffId, companyId, ct);
+
+        var isMember = await _roleRepo.RoleExists(staffId, companyId, ct);
         if (isMember)
         {
             var transaction = await _unitOfWork.BeginTransactionAsync(ct);
-            await _repo.DeleteCompanyRoleAsync(staffId, companyId, ct);
-            await _staffAccountRepo.DeleteStaffCompanySettingsAsync(staffId, companyId, ct);
+            await _roleRepo.DeleteRoleAsync(staffId, companyId, ct);
+            await _companyRepo.DeleteStaffCompanySettingsAsync(staffId, companyId, ct);
             await _unitOfWork.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
         }
-        
+
         var data = await GetStaffProfilesAsync(companyId, ct);
         return ApiResponse<StaffProfileResponseDto[]>.Ok(data);
     }
@@ -235,14 +235,14 @@ public class CompanyAdminAccount : ICompanyAdminAccount
         if (!authResult.Success)
             return ApiResponse<StaffProfileResponseDto[]>.Fail(authResult.Errors);
 
-        var staffExists = await _staffAccountRepo.StaffExistsAsync(staffId, ct);
+        var staffExists = await _accountRepo.StaffExistsAsync(staffId, ct);
         if (!staffExists)
         {
             throw new UserAccountIdNotFound(ResponseAppCodes.AccountIdNotFound,
                 ResponseDescriptor.AccountIdNotFoundMessage(staffId));
         }
 
-        var role = await _repo.GetCompanyRole(staffId, companyId, ct);
+        var role = await _roleRepo.GetRoleAsync(staffId, companyId, ct);
         if (role == null)
         {
             var errors = new[]
@@ -255,18 +255,18 @@ public class CompanyAdminAccount : ICompanyAdminAccount
 
         if (role.Role != newRole)
         {
-            _repo.SetOriginalRowVersion(role, rowVersion, ct);
+            _companyRepo.SetOriginalRowVersion(role, rowVersion, ct);
             role.Role = newRole;
             var succeeded = false;
             try
             {
-                await _repo.SaveAsync(ct);
+                await _companyRepo.SaveAsync(ct);
                 succeeded = true;
             }
             finally
             {
                 if (!succeeded)
-                    await _repo.ReloadEntityAsync(role, ct);
+                    await _companyRepo.ReloadEntityAsync(role, ct);
             }
         }
 
@@ -276,7 +276,7 @@ public class CompanyAdminAccount : ICompanyAdminAccount
 
     private async Task<StaffProfileResponseDto[]> GetStaffProfilesAsync(Guid companyId, CancellationToken ct)
     {
-        var staff = await _repo.GetCompanyStaffAsync(companyId, ct);
+        var staff = await _roleRepo.GetCompanyStaffRoleAsync(companyId, ct);
         return staff == null
             ? []
             : staff.Select(a => ObjectFactory.DtoFactory.CreateDtoFromEntity(a.Staff, a.Role)).ToArray();
@@ -284,7 +284,7 @@ public class CompanyAdminAccount : ICompanyAdminAccount
 
     private async Task<Company> GetCompanyEntityAsync(Guid companyId, CancellationToken ct)
     {
-        var company = await _repo.GetCompanyAsync(companyId, ct);
+        var company = await _companyRepo.GetCompanyProfileAsync(companyId, ct);
         if (company == null)
         {
             throw new CompanyIdNotFound(ResponseAppCodes.CompanyIdNotFound,
@@ -293,11 +293,11 @@ public class CompanyAdminAccount : ICompanyAdminAccount
 
         return company;
     }
-    
+
     private async Task<CompanyAuthorizeResult> Authorize(Guid adminId, Guid companyId, CompanyRole targetRole,
         CancellationToken ct)
     {
-        var role = await _repo.GetCompanyRole(adminId, companyId, ct);
+        var role = await _roleRepo.GetRoleAsync(adminId, companyId, ct);
         if (role == null)
         {
             throw new StaffCompanyRoleNotFound(ResponseAppCodes.StaffCompanyRoleNotFound,

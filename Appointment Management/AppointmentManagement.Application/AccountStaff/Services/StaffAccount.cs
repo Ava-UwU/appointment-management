@@ -18,13 +18,18 @@ namespace AppointmentManagement.Application.AccountStaff.Services;
 
 public class StaffAccount : IStaffAccount
 {
-    private readonly IStaffAccountRepository _repo;
+    private readonly IStaffAccountRepository _accountRepo;
+    private readonly ICompanyRepository _companyRepo;
+    private readonly IRoleRepository _roleRepo;
     private readonly IPasswordService _passwordService;
     private readonly ILogger<StaffAccount> _logger;
 
-    public StaffAccount(IStaffAccountRepository repo, IPasswordService passwordService, ILogger<StaffAccount> logger)
+    public StaffAccount(IStaffAccountRepository accountRepo, ICompanyRepository companyRepo, IRoleRepository roleRepo,
+        IPasswordService passwordService, ILogger<StaffAccount> logger)
     {
-        _repo = repo;
+        _accountRepo = accountRepo;
+        _companyRepo = companyRepo;
+        _roleRepo = roleRepo;
         _passwordService = passwordService;
         _logger = logger;
     }
@@ -47,7 +52,7 @@ public class StaffAccount : IStaffAccount
     public async Task<ApiResponse<CompanyProfileResponseDto>> GetCompanyProfileAsync(Guid companyId,
         CancellationToken ct)
     {
-        var company = await _repo.GetCompanyProfileAsync(companyId, ct);
+        var company = await _companyRepo.GetCompanyProfileAsync(companyId, ct);
         if (company == null)
         {
             var message = ResponseDescriptor.CompanyWithIdNotFound(companyId);
@@ -61,7 +66,7 @@ public class StaffAccount : IStaffAccount
     public async Task<ApiResponse<CompanySettingsResponseDto>> GetCompanySettingsAsync(Guid staffId, Guid companyId,
         CancellationToken ct)
     {
-        var settings = await _repo.GetCompanySettingsAsync(staffId, companyId, ct);
+        var settings = await _companyRepo.GetStaffCompanySettingsAsync(staffId, companyId, ct);
         if (settings == null)
         {
             var message = ResponseDescriptor.StaffCompanySettingsNotFoundMessage(staffId, companyId);
@@ -74,7 +79,7 @@ public class StaffAccount : IStaffAccount
 
     public async Task<ApiResponse<CompanyProfileResponseDto[]>> GetCompaniesAsync(Guid staffId, CancellationToken ct)
     {
-        var companies = await _repo.GetStaffCompaniesAsync(staffId, ct);
+        var companies = await _companyRepo.GetStaffCompaniesAsync(staffId, ct);
         if (companies == null || companies.Length == 0)
             return ApiResponse<CompanyProfileResponseDto[]>.Ok([]);
 
@@ -84,7 +89,7 @@ public class StaffAccount : IStaffAccount
 
     public async Task<ApiResponse<ApiGenericResponse>> LeaveCompany(Guid staffId, Guid companyId, CancellationToken ct)
     {
-        var role = await _repo.GetStaffCompanyRoleAsync(staffId, companyId, ct);
+        var role = await _roleRepo.GetRoleAsync(staffId, companyId, ct);
         if (role == null)
         {
             var message = ResponseDescriptor.StaffCompanyRoleNotFound(staffId, companyId);
@@ -93,8 +98,8 @@ public class StaffAccount : IStaffAccount
 
         if (role.Role == CompanyRole.Staff)
         {
-            await _repo.DeleteStaffCompanyRoleAsync(role, ct);
-            await _repo.SaveAsync(ct);
+            await _roleRepo.DeleteRoleAsync(role, ct);
+            await _accountRepo.SaveAsync(ct);
             var response = new ApiGenericResponse(ResponseHttpCodes.GenericOkHttpCode(),
                 ResponseDescriptor.GenericOkMessage());
             return ApiResponse<ApiGenericResponse>.Ok(response);
@@ -115,16 +120,16 @@ public class StaffAccount : IStaffAccount
         var succeeded = false;
         try
         {
-            _repo.SetOriginalRowVersion(account, rowVersion, ct);
+            _accountRepo.SetOriginalRowVersion(account, rowVersion, ct);
             var setter = new StaffAccountChangeSetter();
             setter.ApplyProfileChanges(account, dto);
-            await _repo.SaveAsync(ct);
+            await _accountRepo.SaveAsync(ct);
             succeeded = true;
         }
         finally
         {
             if (!succeeded)
-                await _repo.ReloadEntityAsync(account, ct);
+                await _accountRepo.ReloadEntityAsync(account, ct);
         }
 
         var responseDto = DtoFactory.CreateDtoFromEntity(account);
@@ -138,16 +143,16 @@ public class StaffAccount : IStaffAccount
         var succeeded = false;
         try
         {
-            _repo.SetOriginalRowVersion(settings, rowVersion, ct);
+            _accountRepo.SetOriginalRowVersion(settings, rowVersion, ct);
             var setter = new StaffAccountChangeSetter();
             setter.ApplySettingsChanges(settings, dto);
-            await _repo.SaveAsync(ct);
+            await _accountRepo.SaveAsync(ct);
             succeeded = true;
         }
         finally
         {
             if (!succeeded)
-                await _repo.ReloadEntityAsync(settings, ct);
+                await _accountRepo.ReloadEntityAsync(settings, ct);
         }
 
         var responseDto = DtoFactory.CreateDtoFromEntity(settings);
@@ -161,16 +166,16 @@ public class StaffAccount : IStaffAccount
         var succeeded = false;
         try
         {
-            _repo.SetOriginalRowVersion(settings, rowVersion, ct);
+            _accountRepo.SetOriginalRowVersion(settings, rowVersion, ct);
             var setter = new StaffAccountChangeSetter();
             setter.ApplySettingsChanges(settings, dto);
-            await _repo.SaveAsync(ct);
+            await _accountRepo.SaveAsync(ct);
             succeeded = true;
         }
         finally
         {
             if (!succeeded)
-                await _repo.ReloadEntityAsync(settings, ct);
+                await _accountRepo.ReloadEntityAsync(settings, ct);
         }
 
         var responseDto = DtoFactory.CreateDtoFromEntity(settings);
@@ -184,16 +189,16 @@ public class StaffAccount : IStaffAccount
         var succeeded = false;
         try
         {
-            _repo.SetOriginalRowVersion(settings, rowVersion, ct);
+            _accountRepo.SetOriginalRowVersion(settings, rowVersion, ct);
             var hash = _passwordService.Hash(dto.NewPassword);
             settings.PassHash = hash;
-            await _repo.SaveAsync(ct);
+            await _accountRepo.SaveAsync(ct);
             succeeded = true;
         }
         finally
         {
             if (!succeeded)
-                await _repo.ReloadEntityAsync(settings, ct);
+                await _accountRepo.ReloadEntityAsync(settings, ct);
         }
 
         var statusCode = ResponseHttpCodes.GenericOkHttpCode();
@@ -204,7 +209,7 @@ public class StaffAccount : IStaffAccount
 
     private async Task<Staff> GetProfileEntityAsync(Guid staffId, CancellationToken ct)
     {
-        var profile = await _repo.GetProfileByIdAsync(staffId, ct);
+        var profile = await _accountRepo.GetProfileByIdAsync(staffId, ct);
         if (profile == null)
         {
             var message = ResponseDescriptor.AccountIdNotFoundMessage(staffId);
@@ -216,7 +221,7 @@ public class StaffAccount : IStaffAccount
 
     private async Task<StaffAccountSettings> GetAccountSettingsEntityAsync(Guid staffId, CancellationToken ct)
     {
-        var settings = await _repo.GetSettingsAsync(staffId, ct);
+        var settings = await _accountRepo.GetSettingsAsync(staffId, ct);
         if (settings == null)
         {
             var message = ResponseDescriptor.UserSettingNotFoundMessage(staffId);
@@ -224,7 +229,7 @@ public class StaffAccount : IStaffAccount
             _logger.LogError(ex, ex.Message);
 
             settings = EntityFactory.CreateDefaultSettings(staffId);
-            await _repo.AddSettingsAsync(settings, ct);
+            await _accountRepo.AddSettingsAsync(settings, ct);
         }
 
         return settings;
@@ -233,7 +238,7 @@ public class StaffAccount : IStaffAccount
     private async Task<StaffCompanySettings> GetCompanySettingsEntityAsync(Guid staffId, Guid companyId,
         CancellationToken ct)
     {
-        var settings = await _repo.GetCompanySettingsAsync(staffId, companyId, ct);
+        var settings = await _companyRepo.GetStaffCompanySettingsAsync(staffId, companyId, ct);
         if (settings == null)
         {
             var message = ResponseDescriptor.StaffCompanySettingsNotFoundMessage(staffId, companyId);
@@ -241,7 +246,7 @@ public class StaffAccount : IStaffAccount
             _logger.LogError(ex, ex.Message);
 
             settings = EntityFactory.CreateDefaultStaffCompanySettings(staffId, companyId);
-            await _repo.AddCompanySettingsAsync(settings, ct);
+            await _companyRepo.AddStaffCompanySettingsAsync(settings, ct);
         }
 
         return settings;
