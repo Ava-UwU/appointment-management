@@ -1,6 +1,5 @@
 ﻿using AppointmentManagement.Application.Repository.Base;
 using AppointmentManagement.Domain.Entities.Schedules;
-using AppointmentManagement.Domain.Enums;
 
 namespace AppointmentManagement.Application.Repository;
 

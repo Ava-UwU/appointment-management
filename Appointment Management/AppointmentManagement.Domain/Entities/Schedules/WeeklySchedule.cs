@@ -1,5 +1,4 @@
 ﻿using AppointmentManagement.Domain.Entities.Common;
-using AppointmentManagement.Domain.Enums;
 
 namespace AppointmentManagement.Domain.Entities.Schedules;
 

@@ -11,6 +11,12 @@ public record DayAvailabilityData
         End = end;
     }
 
+    public DayAvailabilityData(DateTime[] start, DateTime[] end)
+    {
+        Start = start;
+        End = end;
+    }
+
     public Guid CompanyId { get; set; }
     public Guid StaffId { get; set; }
     public bool OffDay { get; set; }

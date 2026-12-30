@@ -1,5 +1,4 @@
-﻿using AppointmentManagement.Application.AccountStaff.Interfaces;
-using AppointmentManagement.Application.AvailabilityService.Interfaces;
+﻿using AppointmentManagement.Application.AvailabilityService.Interfaces;
 using AppointmentManagement.Application.AvailabilityService.Models;
 using AppointmentManagement.Application.Repository;
 using AppointmentManagement.Domain.Entities.Appointments;
@@ -22,7 +21,6 @@ public class StaffAvailabilityService : IStaffAvailabilityService
     public async Task<DayAvailabilityData[]?> GetAvailability(Guid companyId, Guid staffId, DateOnly date,
         CancellationToken ct)
     {
-        // get normal sch => get override sch => get confirmed appointments => calculate
         var regSch = await _staffSchRepo.GetWeeklySchAsync(staffId, companyId, date.DayOfWeek, ct);
         var overrideSch = await _staffSchRepo.GetOverrideSchAsync(staffId, companyId, date, ct);
         var apps = await _staffAppRepo.GetAppointments(staffId, companyId, AppointmentStatus.Confirmed, ct);
@@ -43,6 +41,44 @@ public class StaffAvailabilityService : IStaffAvailabilityService
     private DayAvailabilityData[]? GetAvailabilityData(WeeklySchedule? regSch, OverrideSchedule? overrideSch,
         Appointment[]? apps)
     {
-        throw new NotImplementedException();
+        if (regSch == null && overrideSch == null)
+            return [];
+
+        var offDay = overrideSch == null ? regSch.OffDay : overrideSch.OffDay;
+        if (offDay)
+            return [];
+
+        ICollection<TimeSlot>? availableSlots;
+        if (overrideSch == null)
+            availableSlots = ApplyAppointments(regSch.Slots, apps);
+        else
+            availableSlots = ApplyAppointments(overrideSch.Slots, apps);
+
+        if (availableSlots == null || availableSlots.Count == 0)
+            return [];
+    }
+
+    private ICollection<TimeSlot>? ApplyAppointments(ICollection<TimeSlot>? sch, Appointment[]? apps)
+    {
+        if (sch == null || sch.Count == 0)
+            return [];
+        if (apps == null || apps.Length == 0)
+            return sch;
+
+        var data = new List<TimeSlot>();
+        foreach (var ts in sch)
+        {
+            var lastFreeTime = apps.Where(a => a.Start >= ts.Start && a.Start <= ts.End).Last().End;
+            if (lastFreeTime < ts.End)
+            {
+                data.Add(new TimeSlot()
+                {
+                    Start = lastFreeTime,
+                    End = ts.End
+                });
+            }
+        }
+
+        return data;
     }
 }

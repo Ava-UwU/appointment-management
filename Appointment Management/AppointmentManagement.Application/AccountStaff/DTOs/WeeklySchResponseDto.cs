@@ -1,6 +1,4 @@
-﻿using AppointmentManagement.Domain.Enums;
-
-namespace AppointmentManagement.Application.AccountStaff.DTOs;
+﻿namespace AppointmentManagement.Application.AccountStaff.DTOs;
 
 public record WeeklySchResponseDto
 {

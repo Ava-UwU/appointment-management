@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using AppointmentManagement.Domain.Enums;
 
 namespace AppointmentManagement.Application.AccountStaff.DTOs;
 
