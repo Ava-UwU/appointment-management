@@ -40,6 +40,15 @@ public static class ResponseDescriptor
     public static string AppointmentIdNotFoundMessage(Guid appointmentId) =>
         $"No appointment was found with id: {appointmentId}";
 
+    public static string AppointmentIdNotFoundMessage(Guid appointmentId, Guid customerId) =>
+        $"No appointment was found with id: {appointmentId}, for customer: {customerId}";
+    
+    public static string UnauthorizedAppointmentAccess(Guid appointmentId, Guid customerId) =>
+        $"Id data of appointment with id: {appointmentId}, is incorrect, customer id is invalid. customer id: {customerId}";
+    
     public static string UnauthorizedAppointmentAccess(Guid appointmentId, Guid staffId, Guid companyId) =>
         $"Id data of appointment with id: {appointmentId}, is incorrect, staff id or company id are invalid. staff id: {staffId}, company id: {companyId}";
+
+    public static string TimeslotUnavailable(Guid companyId, Guid staffId, DateTime start) =>
+        $"Requested time: {start.ToShortTimeString()} on {start.ToShortDateString()}, is not available for company: {companyId}, staff: {staffId}";
 }
