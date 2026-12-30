@@ -2,6 +2,7 @@
 using AppointmentManagement.Application.AccountStaff.Helpers;
 using AppointmentManagement.Application.AccountStaff.Interfaces;
 using AppointmentManagement.Application.AccountStaff.ObjectFactory;
+using AppointmentManagement.Application.AvailabilityService.Interfaces;
 using AppointmentManagement.Application.Common.DTOs;
 using AppointmentManagement.Application.Common.Interfaces;
 using AppointmentManagement.Application.Repository;
@@ -13,21 +14,28 @@ namespace AppointmentManagement.Application.AccountStaff.Services;
 public class StaffSchedules : IStaffSchedules
 {
     private readonly IStaffSchRepository _repo;
+    private IStaffAvailabilityService _availabilityService;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<StaffSchedules> _logger;
 
-    public StaffSchedules(IStaffSchRepository repo, IUnitOfWork unitOfWork, ILogger<StaffSchedules> logger)
+    public StaffSchedules(IStaffSchRepository repo, IStaffAvailabilityService availabilityService,
+        IUnitOfWork unitOfWork, ILogger<StaffSchedules> logger)
     {
         _repo = repo;
+        _availabilityService = availabilityService;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
 
-    public Task<ApiResponse<AvailabilityResponseDto[]>> GetAvailabilityForDayAsync(Guid staffId,
+    public async Task<ApiResponse<AvailabilityResponseDto[]>> GetAvailabilityForDayAsync(Guid staffId,
         AvailabilityRequestDto dto, CancellationToken ct)
     {
-        // TODO, implement once appointment service is in place
-        throw new NotImplementedException();
+        var data = await _availabilityService.GetAvailability(staffId, dto.CompanyId, dto.Dates, ct);
+        if (data == null || data.Length == 0)
+            return ApiResponse<AvailabilityResponseDto[]>.Ok([]);
+
+        var responseDtos = data.Select(DtoFactory.CreateDtoFromEntity).ToArray();
+        return ApiResponse<AvailabilityResponseDto[]>.Ok(responseDtos);
     }
 
     public async Task<ApiResponse<WeeklySchResponseDto[]>> GetWeeklySchAsync(Guid staffId, WeeklySchRequestDto dto,

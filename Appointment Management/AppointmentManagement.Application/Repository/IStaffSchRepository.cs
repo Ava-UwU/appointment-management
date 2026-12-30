@@ -6,9 +6,9 @@ namespace AppointmentManagement.Application.Repository;
 
 public interface IStaffSchRepository : IBaseRepository
 {
-    Task<WeeklySchedule?> GetWeeklySchAsync(Guid staffId, Guid companyId, WeekDay weekDay, CancellationToken ct);
+    Task<WeeklySchedule?> GetWeeklySchAsync(Guid staffId, Guid companyId, DayOfWeek weekDay, CancellationToken ct);
 
-    Task<WeeklySchedule[]?> GetWeeklySchArrAsync(Guid staffId, Guid companyId, WeekDay[] weekDays,
+    Task<WeeklySchedule[]?> GetWeeklySchArrAsync(Guid staffId, Guid companyId, DayOfWeek[] weekDays,
         CancellationToken ct);
 
     Task<WeeklySchedule[]?> GetWeeklySchAllAsync(Guid staffId, Guid companyId, CancellationToken ct);

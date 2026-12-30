@@ -1,4 +1,5 @@
 ﻿using AppointmentManagement.Application.AccountStaff.DTOs;
+using AppointmentManagement.Application.AvailabilityService.Models;
 using AppointmentManagement.Application.Common.DTOs;
 using AppointmentManagement.Domain.Entities.Company;
 using AppointmentManagement.Domain.Entities.Schedules;
@@ -42,5 +43,11 @@ public static class DtoFactory
     public static CompanyProfileResponseDto CreateDtoFromEntity(Company company)
     {
         return new CompanyProfileResponseDto(company.Name, company.Description, company.Staff.Count);
+    }
+
+    public static AvailabilityResponseDto CreateDtoFromEntity(DayAvailabilityData data)
+    {
+        return new AvailabilityResponseDto(data.CompanyId, data.StaffId, data.OffDay, data.Start.ToArray(),
+            data.End.ToArray());
     }
 }

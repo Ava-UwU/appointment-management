@@ -5,7 +5,7 @@ namespace AppointmentManagement.Application.AccountStaff.ObjectFactory;
 
 public static class EntityFactory
 {
-    public static WeeklySchedule CreateDefaultWeeklySchedule(Guid staffId, Guid companyId, WeekDay weekDay)
+    public static WeeklySchedule CreateDefaultWeeklySchedule(Guid staffId, Guid companyId, DayOfWeek weekDay)
     {
         return new WeeklySchedule()
         {
