@@ -1,5 +1,6 @@
 ﻿using AppointmentManagement.Application.AvailabilityService.Interfaces;
 using AppointmentManagement.Application.AvailabilityService.Models;
+using AppointmentManagement.Application.Common.DTOs;
 using AppointmentManagement.Application.Repository;
 using AppointmentManagement.Domain.Entities.Appointments;
 using AppointmentManagement.Domain.Entities.Schedules;
@@ -9,44 +10,62 @@ namespace AppointmentManagement.Application.AvailabilityService.Services;
 
 public class StaffAvailabilityService : IStaffAvailabilityService
 {
-    private readonly IStaffSchRepository _staffSchRepo;
-    private readonly IStaffAppointmentsRepository _staffAppRepo;
+    private readonly IStaffSchAppointmentRepository _schAppRepo;
 
-    public StaffAvailabilityService(IStaffSchRepository staffSchRepo, IStaffAppointmentsRepository staffAppRepo)
+    public StaffAvailabilityService(IStaffSchAppointmentRepository schAppRepo)
     {
-        _staffSchRepo = staffSchRepo;
-        _staffAppRepo = staffAppRepo;
+        _schAppRepo = schAppRepo;
     }
 
-    public async Task<DayAvailabilityData[]?> GetAvailability(Guid companyId, Guid staffId, DateOnly date,
+    public async Task<DayAvailabilityData?> GetAvailability(Guid companyId, Guid staffId, DateOnly date,
         CancellationToken ct)
     {
-        var regSch = await _staffSchRepo.GetWeeklySchAsync(staffId, companyId, date.DayOfWeek, ct);
-        var overrideSch = await _staffSchRepo.GetOverrideSchAsync(staffId, companyId, date, ct);
-        var apps = await _staffAppRepo.GetAppointments(staffId, companyId, AppointmentStatus.Confirmed, ct);
-        return GetAvailabilityData(regSch, overrideSch, apps);
+        var agg = await _schAppRepo.GetScheduleAppointmentAsync(staffId, companyId, date, AppointmentStatus.Confirmed,
+            ct);
+        if (agg == null)
+            return new DayAvailabilityData(companyId, staffId, true, null);
+
+        return GetAvailabilityData(agg.WeeklySchedule, agg.OverrideSchedule, agg.Appointments, date);
     }
 
-    public Task<DayAvailabilityData[]?> GetAvailability(Guid companyId, Guid staffId, DateOnly[] dates,
+    public async Task<DayAvailabilityData?[]?> GetAvailability(Guid companyId, Guid staffId, DateOnly[] dates,
         CancellationToken ct)
     {
-        throw new NotImplementedException();
+        var aggArr =
+            await _schAppRepo.GetScheduleAppointmentAsync(companyId, staffId, dates, AppointmentStatus.Confirmed, ct);
+        if (aggArr == null || aggArr.Length == 0)
+            return dates.Select(a => new DayAvailabilityData(companyId, staffId, true, null)).ToArray();
+
+        var data = new DayAvailabilityData?[aggArr.Length];
+        for (int i = 0; i < aggArr.Length; i++)
+        {
+            data[i] = GetAvailabilityData(aggArr[i].WeeklySchedule, aggArr[i].OverrideSchedule, aggArr[i].Appointments,
+                dates[i]);
+        }
+
+        return data;
     }
 
-    public Task<bool> IsTimeslotAvailable(Guid companyId, Guid staffId, DateTime startTime, CancellationToken ct)
+    public async Task<bool> IsTimeslotAvailable(Guid companyId, Guid staffId, DateTime startTime, CancellationToken ct)
     {
-        throw new NotImplementedException();
+        var availability = await GetAvailability(companyId, staffId, DateOnly.FromDateTime(startTime), ct);
+        if (availability == null || availability.OffDay || availability.StartEnds?.Length == 0)
+            return false;
+
+        return availability.StartEnds.Any(a => startTime >= a.Start && startTime < a.End);
     }
 
-    private DayAvailabilityData[]? GetAvailabilityData(WeeklySchedule? regSch, OverrideSchedule? overrideSch,
-        Appointment[]? apps)
+    private DayAvailabilityData? GetAvailabilityData(WeeklySchedule? regSch, OverrideSchedule? overrideSch,
+        Appointment?[]? apps, DateOnly date)
     {
         if (regSch == null && overrideSch == null)
-            return [];
+            return null;
 
+        var companyId = regSch?.CompanyId ?? overrideSch.CompanyId;
+        var staffId = regSch?.StaffId ?? overrideSch.StaffId;
         var offDay = overrideSch == null ? regSch.OffDay : overrideSch.OffDay;
         if (offDay)
-            return [];
+            return new DayAvailabilityData(companyId, staffId, true, null);
 
         ICollection<TimeSlot>? availableSlots;
         if (overrideSch == null)
@@ -55,10 +74,12 @@ public class StaffAvailabilityService : IStaffAvailabilityService
             availableSlots = ApplyAppointments(overrideSch.Slots, apps);
 
         if (availableSlots == null || availableSlots.Count == 0)
-            return [];
+            return new DayAvailabilityData(companyId, staffId, false, null);
+
+        return GenerateData(companyId, staffId, availableSlots, date);
     }
 
-    private ICollection<TimeSlot>? ApplyAppointments(ICollection<TimeSlot>? sch, Appointment[]? apps)
+    private ICollection<TimeSlot>? ApplyAppointments(ICollection<TimeSlot>? sch, Appointment?[]? apps)
     {
         if (sch == null || sch.Count == 0)
             return [];
@@ -68,17 +89,43 @@ public class StaffAvailabilityService : IStaffAvailabilityService
         var data = new List<TimeSlot>();
         foreach (var ts in sch)
         {
-            var lastFreeTime = apps.Where(a => a.Start >= ts.Start && a.Start <= ts.End).Last().End;
-            if (lastFreeTime < ts.End)
+            var lastAppointment = apps.Where(a =>
+                    a != null && TimeOnly.FromDateTime(a.Start) >= ts.Start && TimeOnly.FromDateTime(a.Start) < ts.End)
+                .MaxBy(a => a.Start);
+
+            if (lastAppointment == null)
             {
                 data.Add(new TimeSlot()
                 {
-                    Start = lastFreeTime,
+                    Start = ts.Start,
+                    End = ts.End
+                });
+            }
+
+            else if (TimeOnly.FromDateTime(lastAppointment.End) < ts.End)
+            {
+                data.Add(new TimeSlot()
+                {
+                    Start = TimeOnly.FromDateTime(lastAppointment.End),
                     End = ts.End
                 });
             }
         }
 
         return data;
+    }
+
+    private DayAvailabilityData? GenerateData(Guid companyId, Guid staffId, ICollection<TimeSlot> availableSlots,
+        DateOnly date)
+    {
+        var i = 0;
+        var startEnds = new DateTimePairDto[availableSlots.Count];
+        foreach (var ts in availableSlots)
+        {
+            startEnds[i] = new DateTimePairDto(date.ToDateTime(ts.Start), date.ToDateTime(ts.End));
+            i++;
+        }
+
+        return new DayAvailabilityData(companyId, staffId, false, startEnds);
     }
 }

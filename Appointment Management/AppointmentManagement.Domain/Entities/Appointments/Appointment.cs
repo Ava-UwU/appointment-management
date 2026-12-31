@@ -1,4 +1,5 @@
 ﻿using AppointmentManagement.Domain.Entities.Common;
+using AppointmentManagement.Domain.Entities.Companies;
 using AppointmentManagement.Domain.Entities.Users;
 using AppointmentManagement.Domain.Enums;
 
@@ -18,6 +19,6 @@ public class Appointment : IRowVersionUser
     public byte[] RowVersion { get; set; }
 
     public Customer Customer { get; set; }
-    public Company.Company Company { get; set; }
+    public Company Company { get; set; }
     public Staff Staff { get; set; }
 }

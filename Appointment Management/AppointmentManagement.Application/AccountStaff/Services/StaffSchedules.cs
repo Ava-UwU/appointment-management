@@ -58,7 +58,7 @@ public class StaffSchedules : IStaffSchedules
         string rowVersion, CancellationToken ct)
     {
         var merger = new TimeSlotMerger();
-        var timeslots = merger.Merge(dto.Start, dto.End, out var errorMessage);
+        var timeslots = merger.Merge(dto.StartEnds, out var errorMessage);
         if (errorMessage != null)
             _logger.LogError(errorMessage);
 
@@ -121,7 +121,7 @@ public class StaffSchedules : IStaffSchedules
             timeslots = null;
         else
         {
-            timeslots = merger.Merge(dto.Start, dto.End, out var errorMessage);
+            timeslots = merger.Merge(dto.StartEnds, out var errorMessage);
             if (errorMessage != null)
                 _logger.LogError(errorMessage);
         }

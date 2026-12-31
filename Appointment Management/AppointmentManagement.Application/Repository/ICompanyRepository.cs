@@ -1,5 +1,5 @@
 ﻿using AppointmentManagement.Application.Repository.Base;
-using AppointmentManagement.Domain.Entities.Company;
+using AppointmentManagement.Domain.Entities.Companies;
 using AppointmentManagement.Domain.Entities.Settings;
 
 namespace AppointmentManagement.Application.Repository;

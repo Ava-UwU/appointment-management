@@ -1,7 +1,7 @@
 ﻿using AppointmentManagement.Application.AccountStaff.DTOs;
 using AppointmentManagement.Application.AvailabilityService.Models;
 using AppointmentManagement.Application.Common.DTOs;
-using AppointmentManagement.Domain.Entities.Company;
+using AppointmentManagement.Domain.Entities.Companies;
 using AppointmentManagement.Domain.Entities.Schedules;
 using AppointmentManagement.Domain.Entities.Settings;
 using AppointmentManagement.Domain.Entities.Users;
@@ -28,16 +28,14 @@ public static class DtoFactory
 
     public static WeeklySchResponseDto CreateDtoFromEntity(WeeklySchedule entity)
     {
-        var starts = entity.Slots.Select(a => a.Start).ToArray();
-        var ends = entity.Slots.Select(a => a.End).ToArray();
-        return new WeeklySchResponseDto(entity.Id, entity.StaffId, entity.CompanyId, entity.WeekDay, starts, ends);
+        var startEnds = entity.Slots.Select(a => new TimeOnlyPairDto(a.Start, a.End)).ToArray();
+        return new WeeklySchResponseDto(entity.Id, entity.StaffId, entity.CompanyId, entity.WeekDay, startEnds);
     }
 
     public static OverrideSchResponseDto CreateDtoFromEntity(OverrideSchedule entity)
     {
-        var starts = entity.Slots.Select(a => a.Start).ToArray();
-        var ends = entity.Slots.Select(a => a.End).ToArray();
-        return new OverrideSchResponseDto(entity.Id, entity.CompanyId, entity.OffDay, entity.Date, starts, ends);
+        var startEnds = entity.Slots.Select(a => new TimeOnlyPairDto(a.Start, a.End)).ToArray();
+        return new OverrideSchResponseDto(entity.Id, entity.CompanyId, entity.OffDay, entity.Date, startEnds);
     }
 
     public static CompanyProfileResponseDto CreateDtoFromEntity(Company company)
@@ -47,7 +45,6 @@ public static class DtoFactory
 
     public static AvailabilityResponseDto CreateDtoFromEntity(DayAvailabilityData data)
     {
-        return new AvailabilityResponseDto(data.CompanyId, data.StaffId, data.OffDay, data.Start.ToArray(),
-            data.End.ToArray());
+        return new AvailabilityResponseDto(data.CompanyId, data.StaffId, data.OffDay, data.StartEnds);
     }
 }

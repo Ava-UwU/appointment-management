@@ -1,7 +1,7 @@
 ﻿using AppointmentManagement.Domain.Entities.Common;
 using AppointmentManagement.Domain.Enums;
 
-namespace AppointmentManagement.Domain.Entities.Company;
+namespace AppointmentManagement.Domain.Entities.Companies;
 
 public class StaffRole : IRowVersionUser
 {

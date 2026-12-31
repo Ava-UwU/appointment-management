@@ -1,9 +1,9 @@
-﻿using AppointmentManagement.Domain.Entities.Company;
+﻿using AppointmentManagement.Domain.Entities.Companies;
 using AppointmentManagement.Domain.Entities.Users;
 
 namespace AppointmentManagement.Application.Repository.Aggregates;
 
-public class StaffRoleAgg
+public record StaffRoleAgg
 {
     public StaffRoleAgg(Staff staff, StaffRole role)
     {

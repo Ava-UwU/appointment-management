@@ -1,31 +1,20 @@
-﻿using AppointmentManagement.Domain.Entities.Schedules;
+﻿using AppointmentManagement.Application.Common.DTOs;
+using AppointmentManagement.Domain.Entities.Schedules;
 
 namespace AppointmentManagement.Application.AccountStaff.Helpers;
 
 public class TimeSlotMerger
 {
-    public TimeSlot[]? Merge(TimeOnly[] starts, TimeOnly[] ends, out string? errorMessage)
+    public TimeSlot[]? Merge(TimeOnlyPairDto[] startsEnds, out string? errorMessage)
     {
-        if (starts.Length == 0 && ends.Length == 0)
+        if (startsEnds.Length == 0)
         {
             errorMessage = null;
             return Array.Empty<TimeSlot>();
         }
 
-        if (starts.Length != ends.Length)
-        {
-            var startsString = string.Join(", ", starts);
-            var endsString = string.Join(", ", ends);
-            errorMessage = $"Timeslot arrays are not equal, starts: {starts.Length}, ends: {ends.Length}" +
-                           $"{Environment.NewLine}" +
-                           $"{startsString}" +
-                           $"{Environment.NewLine}" +
-                           $"{endsString}";
-            return Array.Empty<TimeSlot>();
-        }
-
-        var startsOrdered = starts.OrderBy(a => a).ToList();
-        var endsOrdered = ends.OrderBy(a => a).ToList();
+        var startsOrdered = startsEnds.Select(a => a.Start).OrderBy(a => a).ToList();
+        var endsOrdered = startsEnds.Select(a => a.End).OrderBy(a => a).ToList();
 
         var start = 0;
         var count = startsOrdered.Count;
@@ -49,8 +38,8 @@ public class TimeSlotMerger
 
         if (lastValid == null)
         {
-            var startsString = string.Join(", ", starts);
-            var endsString = string.Join(", ", ends);
+            var startsString = string.Join(", ", startsOrdered);
+            var endsString = string.Join(", ", endsOrdered);
             errorMessage = "Timeslot data is possibly corrupt" +
                            $"{Environment.NewLine}" +
                            $"{startsString}" +

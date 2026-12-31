@@ -5,7 +5,7 @@ namespace AppointmentManagement.Application.Common.DTOs;
 public record AppointmentResponseDto
 {
     public AppointmentResponseDto(Guid id, string title, string description, string customerName, string companyName,
-        string staffName, DateTime start, DateTime end, AppointmentStatus status)
+        string staffName, DateTimePairDto startEnds, AppointmentStatus status)
     {
         Id = id;
         Title = title;
@@ -13,8 +13,7 @@ public record AppointmentResponseDto
         CustomerName = customerName;
         CompanyName = companyName;
         StaffName = staffName;
-        Start = start;
-        End = end;
+        StartEnds = startEnds;
         Status = status;
     }
 
@@ -24,7 +23,6 @@ public record AppointmentResponseDto
     public string CustomerName { get; set; }
     public string CompanyName { get; set; }
     public string StaffName { get; set; }
-    public DateTime Start { get; set; }
-    public DateTime End { get; set; }
+    public DateTimePairDto StartEnds { get; set; }
     public AppointmentStatus Status { get; set; }
 }

@@ -1,6 +1,6 @@
 ﻿using AppointmentManagement.Application.Repository.Aggregates;
 using AppointmentManagement.Application.Repository.Base;
-using AppointmentManagement.Domain.Entities.Company;
+using AppointmentManagement.Domain.Entities.Companies;
 
 namespace AppointmentManagement.Application.Repository;
 

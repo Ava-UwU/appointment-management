@@ -1,22 +1,21 @@
-﻿namespace AppointmentManagement.Application.AccountStaff.DTOs;
+﻿using AppointmentManagement.Application.Common.DTOs;
+
+namespace AppointmentManagement.Application.AccountStaff.DTOs;
 
 public record WeeklySchResponseDto
 {
-    public WeeklySchResponseDto(Guid id, Guid staffId, Guid companyId, DayOfWeek weekDay, TimeOnly[] start,
-        TimeOnly[] end)
+    public WeeklySchResponseDto(Guid id, Guid staffId, Guid companyId, DayOfWeek weekDay, TimeOnlyPairDto[] startEnds)
     {
         Id = id;
         StaffId = staffId;
         CompanyId = companyId;
         WeekDay = weekDay;
-        Start = start;
-        End = end;
+        StartEnds = startEnds;
     }
 
     public Guid Id { get; set; }
     public Guid StaffId { get; set; }
     public Guid CompanyId { get; set; }
     public DayOfWeek WeekDay { get; set; }
-    public TimeOnly[] Start { get; set; }
-    public TimeOnly[] End { get; set; }
+    public TimeOnlyPairDto[] StartEnds { get; set; }
 }

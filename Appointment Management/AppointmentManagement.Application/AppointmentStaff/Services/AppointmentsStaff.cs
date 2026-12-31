@@ -18,9 +18,9 @@ public class AppointmentsStaff : IAppointmentsStaff
     }
 
     public async Task<ApiResponse<AppointmentResponseDto[]?>> GetAllAppointments(Guid staffId, Guid? companyId,
-        CancellationToken ct)
+        DateOnly? date, CancellationToken ct)
     {
-        var apps = await _repo.GetAllAppointments(staffId, companyId, ct);
+        var apps = await _repo.GetAllAppointments(staffId, companyId, date, ct);
         if (apps == null || apps.Length == 0)
             return ApiResponse<AppointmentResponseDto[]?>.Ok([]);
 
@@ -30,39 +30,39 @@ public class AppointmentsStaff : IAppointmentsStaff
     }
 
     public async Task<ApiResponse<AppointmentResponseDto[]?>> GetPendingAppointments(Guid staffId, Guid? companyId,
-        CancellationToken ct)
+        DateOnly? date, CancellationToken ct)
     {
-        return await GetAppointmentsAsync(staffId, companyId, AppointmentStatus.PendingConfirmation, ct);
+        return await GetAppointmentsAsync(staffId, companyId, date, AppointmentStatus.PendingConfirmation, ct);
     }
 
     public async Task<ApiResponse<AppointmentResponseDto[]?>> GetConfirmedAppointments(Guid staffId, Guid? companyId,
-        CancellationToken ct)
+        DateOnly? date, CancellationToken ct)
     {
-        return await GetAppointmentsAsync(staffId, companyId, AppointmentStatus.Confirmed, ct);
+        return await GetAppointmentsAsync(staffId, companyId, date, AppointmentStatus.Confirmed, ct);
     }
 
     public async Task<ApiResponse<AppointmentResponseDto[]?>> GetRejectedBySelfAppointments(Guid staffId,
-        Guid? companyId, CancellationToken ct)
+        Guid? companyId, DateOnly? date, CancellationToken ct)
     {
-        return await GetAppointmentsAsync(staffId, companyId, AppointmentStatus.RejectedByStaff, ct);
+        return await GetAppointmentsAsync(staffId, companyId, date, AppointmentStatus.RejectedByStaff, ct);
     }
 
     public async Task<ApiResponse<AppointmentResponseDto[]?>> GetCancelledBySelfAppointments(Guid staffId,
-        Guid? companyId, CancellationToken ct)
+        Guid? companyId, DateOnly? date, CancellationToken ct)
     {
-        return await GetAppointmentsAsync(staffId, companyId, AppointmentStatus.CancelledByStaff, ct);
+        return await GetAppointmentsAsync(staffId, companyId, date, AppointmentStatus.CancelledByStaff, ct);
     }
 
     public async Task<ApiResponse<AppointmentResponseDto[]?>> GetCancelledByCustomerAppointments(Guid staffId,
-        Guid? companyId, CancellationToken ct)
+        Guid? companyId, DateOnly? date, CancellationToken ct)
     {
-        return await GetAppointmentsAsync(staffId, companyId, AppointmentStatus.CancelledByCustomer, ct);
+        return await GetAppointmentsAsync(staffId, companyId, date, AppointmentStatus.CancelledByCustomer, ct);
     }
 
     public async Task<ApiResponse<AppointmentResponseDto[]?>> GetCancelledBySystemAppointments(Guid staffId,
-        Guid? companyId, CancellationToken ct)
+        Guid? companyId, DateOnly? date, CancellationToken ct)
     {
-        return await GetAppointmentsAsync(staffId, companyId, AppointmentStatus.CancelledBySystem, ct);
+        return await GetAppointmentsAsync(staffId, companyId, date, AppointmentStatus.CancelledBySystem, ct);
     }
 
     public async Task<ApiResponse<ApiGenericResponse>> ConfirmAppointment(Guid staffId, Guid companyId,
@@ -90,9 +90,9 @@ public class AppointmentsStaff : IAppointmentsStaff
     }
 
     private async Task<ApiResponse<AppointmentResponseDto[]?>> GetAppointmentsAsync(Guid staffId, Guid? companyId,
-        AppointmentStatus targetStatus, CancellationToken ct)
+        DateOnly? date, AppointmentStatus targetStatus, CancellationToken ct)
     {
-        var apps = await _repo.GetAppointments(staffId, companyId, targetStatus, ct);
+        var apps = await _repo.GetAppointmentsWithStatus(staffId, companyId, date, targetStatus, ct);
         if (apps == null || apps.Length == 0)
             return ApiResponse<AppointmentResponseDto[]?>.Ok([]);
 

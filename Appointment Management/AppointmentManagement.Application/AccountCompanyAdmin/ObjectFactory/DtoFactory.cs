@@ -1,5 +1,5 @@
 ﻿using AppointmentManagement.Application.AccountCompanyAdmin.DTOs;
-using AppointmentManagement.Domain.Entities.Company;
+using AppointmentManagement.Domain.Entities.Companies;
 using AppointmentManagement.Domain.Entities.Settings;
 using AppointmentManagement.Domain.Entities.Users;
 

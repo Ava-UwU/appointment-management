@@ -9,6 +9,6 @@ public static class DtoFactory
         string companyName, string staffName)
     {
         return new AppointmentResponseDto(entity.Id, entity.Title, entity.Description, customerName, companyName,
-            staffName, entity.Start, entity.End, entity.Status);
+            staffName, new DateTimePairDto(entity.Start, entity.End), entity.Status);
     }
 }

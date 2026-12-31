@@ -1,6 +1,6 @@
 ﻿using AppointmentManagement.Domain.Entities.Common;
 
-namespace AppointmentManagement.Domain.Entities.Company;
+namespace AppointmentManagement.Domain.Entities.Companies;
 
 public class Company : IRowVersionUser
 {

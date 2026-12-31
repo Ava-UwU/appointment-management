@@ -8,7 +8,7 @@ using AppointmentManagement.Application.Common.Exceptions;
 using AppointmentManagement.Application.Common.Interfaces;
 using AppointmentManagement.Application.Common.ResponseDescriptors;
 using AppointmentManagement.Application.Repository;
-using AppointmentManagement.Domain.Entities.Company;
+using AppointmentManagement.Domain.Entities.Companies;
 using AppointmentManagement.Domain.Enums;
 using Microsoft.Extensions.Logging;
 using EntityFactory = AppointmentManagement.Application.AccountCompanyAdmin.ObjectFactory.EntityFactory;
