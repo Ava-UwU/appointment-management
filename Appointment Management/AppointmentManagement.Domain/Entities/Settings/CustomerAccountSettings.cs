@@ -1,4 +1,5 @@
 ﻿using AppointmentManagement.Domain.Entities.Common;
+using AppointmentManagement.Domain.Entities.Users;
 
 namespace AppointmentManagement.Domain.Entities.Settings;
 
@@ -11,4 +12,6 @@ public class CustomerAccountSettings : IRowVersionUser
     public bool ShowEmail { get; set; }
     public bool ShowPhone { get; set; }
     public byte[] RowVersion { get; set; }
+    
+    public Customer Customer { get; set; }
 }

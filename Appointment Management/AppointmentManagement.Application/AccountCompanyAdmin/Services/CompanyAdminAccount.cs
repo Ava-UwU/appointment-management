@@ -86,7 +86,7 @@ public class CompanyAdminAccount : ICompanyAdminAccount
         await _unitOfWork.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 
-        var responseDto = DtoFactory.CreateDtoFromEntity(company);
+        var responseDto = DtoFactory.CreateDtoFromEntity(company, 1);
         return ApiResponse<CompanyProfileResponseDto>.Ok(responseDto);
     }
 
@@ -112,14 +112,20 @@ public class CompanyAdminAccount : ICompanyAdminAccount
     public async Task<ApiResponse<CompanyProfileResponseDto>> UpdateCompanyProfileAsync(Guid adminId, Guid companyId,
         JsonDocument dto, string rowVersion, CancellationToken ct)
     {
-        var company = await GetCompanyEntityAsync(companyId, ct);
+        var company = await GetCompanyEntityWithStaffCountAsync(companyId, ct);
+        if (!company.HasValue)
+        {
+            throw new CompanyIdNotFound(ResponseAppCodes.CompanyIdNotFound,
+                ResponseDescriptor.CompanyWithIdNotFound(companyId));
+        }
+
         var authResult = await Authorize(adminId, companyId, CompanyRole.Admin, ct);
         if (!authResult.Success)
             return ApiResponse<CompanyProfileResponseDto>.Fail(authResult.Errors);
 
-        await _companyRepo.SetOriginalRowVersionAsync(company, rowVersion, ct);
+        await _companyRepo.SetOriginalRowVersionAsync(company.Value.Item1, rowVersion, ct);
         var setter = new CompanyChangeSetter();
-        setter.ApplyChanges(company, dto);
+        setter.ApplyChanges(company.Value.Item1, dto);
         var succeeded = false;
         try
         {
@@ -129,10 +135,10 @@ public class CompanyAdminAccount : ICompanyAdminAccount
         finally
         {
             if (!succeeded)
-                await _companyRepo.ReloadEntityAsync(company, ct);
+                await _companyRepo.ReloadEntityAsync(company.Value.Item1, ct);
         }
 
-        var responseDto = DtoFactory.CreateDtoFromEntity(company);
+        var responseDto = DtoFactory.CreateDtoFromEntity(company.Value.Item1, company.Value.Item2);
         return ApiResponse<CompanyProfileResponseDto>.Ok(responseDto);
     }
 
@@ -292,6 +298,18 @@ public class CompanyAdminAccount : ICompanyAdminAccount
         }
 
         return company;
+    }
+
+    private async Task<(Company, int)?> GetCompanyEntityWithStaffCountAsync(Guid companyId, CancellationToken ct)
+    {
+        var company = await _companyRepo.GetCompanyProfileWithStaffCountAsync(companyId, ct);
+        if (!company.HasValue)
+        {
+            throw new CompanyIdNotFound(ResponseAppCodes.CompanyIdNotFound,
+                ResponseDescriptor.CompanyWithIdNotFound(companyId));
+        }
+
+        return company.Value;
     }
 
     private async Task<CompanyAuthorizeResult> Authorize(Guid adminId, Guid companyId, CompanyRole targetRole,

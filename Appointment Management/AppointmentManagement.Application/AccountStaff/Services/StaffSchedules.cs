@@ -34,7 +34,7 @@ public class StaffSchedules : IStaffSchedules
         if (data == null || data.Length == 0)
             return ApiResponse<AvailabilityResponseDto[]>.Ok([]);
 
-        var responseDtos = data.Select(DtoFactory.CreateDtoFromEntity).ToArray();
+        var responseDtos = data.Where(a => a != null).Select(DtoFactory.CreateDtoFromEntity).ToArray();
         return ApiResponse<AvailabilityResponseDto[]>.Ok(responseDtos);
     }
 
@@ -43,9 +43,9 @@ public class StaffSchedules : IStaffSchedules
     {
         WeeklySchedule[]? slots;
         if (dto.AllWeek.HasValue && dto.AllWeek.Value)
-            slots = await _repo.GetWeeklySchAllAsync(staffId, dto.CompanyId, ct);
+            slots = await _repo.GetWeeklySchAllWithTimeslotsAsync(staffId, dto.CompanyId, ct);
         else
-            slots = await _repo.GetWeeklySchArrAsync(staffId, dto.CompanyId, dto.WeekDays, ct);
+            slots = await _repo.GetWeeklySchArrWithTimeslotsAsync(staffId, dto.CompanyId, dto.WeekDays, ct);
 
         if (slots == null || slots.Length == 0)
             return ApiResponse<WeeklySchResponseDto[]>.Ok([]);
@@ -62,7 +62,7 @@ public class StaffSchedules : IStaffSchedules
         if (errorMessage != null)
             _logger.LogError(errorMessage);
 
-        var sch = await _repo.GetWeeklySchAsync(staffId, dto.CompanyId, dto.WeekDay, ct);
+        var sch = await _repo.GetWeeklySchWithTimeslotsAsync(staffId, dto.CompanyId, dto.WeekDay, ct);
         var addSch = false;
         if (sch == null)
         {
@@ -104,7 +104,7 @@ public class StaffSchedules : IStaffSchedules
     public async Task<ApiResponse<OverrideSchResponseDto[]>> GetOverrideSchAsync(Guid staffId,
         OverrideSchRequestDto dto, CancellationToken ct)
     {
-        var slots = await _repo.GetOverrideSchAsync(staffId, dto.CompanyId, dto.Dates, ct);
+        var slots = await _repo.GetOverrideSchWithTimeslotsAsync(staffId, dto.CompanyId, dto.Dates, ct);
         if (slots == null || slots.Length == 0)
             return ApiResponse<OverrideSchResponseDto[]>.Ok([]);
 
@@ -126,7 +126,7 @@ public class StaffSchedules : IStaffSchedules
                 _logger.LogError(errorMessage);
         }
 
-        var sch = await _repo.GetOverrideSchAsync(staffId, dto.CompanyId, dto.Date, ct);
+        var sch = await _repo.GetOverrideSchWithTimeslotsAsync(staffId, dto.CompanyId, dto.Date, ct);
         var addSch = false;
         if (sch == null)
         {

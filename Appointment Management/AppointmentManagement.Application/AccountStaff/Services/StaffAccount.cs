@@ -52,14 +52,15 @@ public class StaffAccount : IStaffAccount
     public async Task<ApiResponse<CompanyProfileResponseDto>> GetCompanyProfileAsync(Guid companyId,
         CancellationToken ct)
     {
-        var company = await _companyRepo.GetCompanyProfileAsync(companyId, ct);
-        if (company == null)
+        var company = await _companyRepo.GetCompanyProfileWithStaffCountAsync(companyId, ct);
+        if (!company.HasValue)
         {
             var message = ResponseDescriptor.CompanyWithIdNotFound(companyId);
             throw new CompanyIdNotFound(ResponseAppCodes.CompanyIdNotFound, message);
         }
 
-        var responseDto = DtoFactory.CreateDtoFromEntity(company);
+        var val = company.Value;
+        var responseDto = DtoFactory.CreateDtoFromEntity(val.Item1, val.Item2);
         return ApiResponse<CompanyProfileResponseDto>.Ok(responseDto);
     }
 

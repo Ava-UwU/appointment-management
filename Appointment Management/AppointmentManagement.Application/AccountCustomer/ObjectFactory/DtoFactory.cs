@@ -13,7 +13,6 @@ public static class DtoFactory
 
     public static AccountSettingsResponseDto CreateDtoFromEntity(CustomerAccountSettings entity)
     {
-        return new AccountSettingsResponseDto(entity.SendEmail, entity.SendSms, entity.ShowEmail,
-            entity.ShowPhone);
+        return new AccountSettingsResponseDto(entity.SendEmail, entity.SendSms, entity.ShowEmail, entity.ShowPhone);
     }
 }

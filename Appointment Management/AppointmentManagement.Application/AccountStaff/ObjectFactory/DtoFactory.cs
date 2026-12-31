@@ -38,9 +38,9 @@ public static class DtoFactory
         return new OverrideSchResponseDto(entity.Id, entity.CompanyId, entity.OffDay, entity.Date, startEnds);
     }
 
-    public static CompanyProfileResponseDto CreateDtoFromEntity(Company company)
+    public static CompanyProfileResponseDto CreateDtoFromEntity(Company company, int staffCount)
     {
-        return new CompanyProfileResponseDto(company.Name, company.Description, company.Staff.Count);
+        return new CompanyProfileResponseDto(company.Name, company.Description, staffCount);
     }
 
     public static AvailabilityResponseDto CreateDtoFromEntity(DayAvailabilityData data)

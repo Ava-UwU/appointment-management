@@ -1,7 +1,7 @@
 ﻿using AppointmentManagement.Application.AppointmentStaff.Interfaces;
-using AppointmentManagement.Application.AppointmentStaff.ObjectFactory;
 using AppointmentManagement.Application.Common.DTOs;
 using AppointmentManagement.Application.Common.Exceptions;
+using AppointmentManagement.Application.Common.ObjectFactory;
 using AppointmentManagement.Application.Common.ResponseDescriptors;
 using AppointmentManagement.Application.Repository;
 using AppointmentManagement.Domain.Enums;
@@ -24,8 +24,7 @@ public class AppointmentsStaff : IAppointmentsStaff
         if (apps == null || apps.Length == 0)
             return ApiResponse<AppointmentResponseDto[]?>.Ok([]);
 
-        var responseDtos = apps
-            .Select(a => DtoFactory.CreateDtoFromEntity(a, a.Customer.Name, a.Company.Name, a.Staff.Name)).ToArray();
+        var responseDtos = apps.Select(DtoFactory.CreateDtoFromEntity).ToArray();
         return ApiResponse<AppointmentResponseDto[]?>.Ok(responseDtos);
     }
 
@@ -96,8 +95,7 @@ public class AppointmentsStaff : IAppointmentsStaff
         if (apps == null || apps.Length == 0)
             return ApiResponse<AppointmentResponseDto[]?>.Ok([]);
 
-        var responseDtos = apps
-            .Select(a => DtoFactory.CreateDtoFromEntity(a, a.Customer.Name, a.Company.Name, a.Staff.Name)).ToArray();
+        var responseDtos = apps.Select(a => DtoFactory.CreateDtoFromEntity(a)).ToArray();
         return ApiResponse<AppointmentResponseDto[]?>.Ok(responseDtos);
     }
 
@@ -121,6 +119,8 @@ public class AppointmentsStaff : IAppointmentsStaff
         app.Status = targetStatus;
         if (duration.HasValue)
             app.End = app.Start.Add(duration.Value);
+        else if (targetStatus == AppointmentStatus.Confirmed)
+            app.End = app.Start.Add(new TimeSpan(0, 30, 0));
         var succeeded = false;
         try
         {

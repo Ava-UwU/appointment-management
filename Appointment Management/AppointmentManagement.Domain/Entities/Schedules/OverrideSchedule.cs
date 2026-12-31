@@ -1,4 +1,6 @@
 ﻿using AppointmentManagement.Domain.Entities.Common;
+using AppointmentManagement.Domain.Entities.Companies;
+using AppointmentManagement.Domain.Entities.Users;
 
 namespace AppointmentManagement.Domain.Entities.Schedules;
 
@@ -12,4 +14,6 @@ public class OverrideSchedule : IRowVersionUser
     public byte[] RowVersion { get; set; }
 
     public ICollection<TimeSlot> Slots { get; set; } = [];
+    public Company Company { get; set; }
+    public Staff Staff { get; set; }
 }

@@ -7,6 +7,7 @@ namespace AppointmentManagement.Application.Repository;
 public interface ICompanyRepository : IBaseRepository
 {
     Task<Company?> GetCompanyProfileAsync(Guid companyId, CancellationToken ct);
+    Task<(Company, int)?> GetCompanyProfileWithStaffCountAsync(Guid companyId, CancellationToken ct);
     Task<Company[]?> GetStaffCompaniesAsync(Guid staffId, CancellationToken ct);
     Task<CompanySettings?> GetCompanySettingsAsync(Guid companyId, CancellationToken ct);
     Task<StaffCompanySettings?> GetStaffCompanySettingsAsync(Guid staffId, Guid companyId, CancellationToken ct);

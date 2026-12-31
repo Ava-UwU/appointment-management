@@ -1,7 +1,7 @@
 ﻿using AppointmentManagement.Application.Common.DTOs;
 using AppointmentManagement.Domain.Entities.Appointments;
 
-namespace AppointmentManagement.Application.AppointmentCustomer.ObjectFactory;
+namespace AppointmentManagement.Application.Common.ObjectFactory;
 
 public static class DtoFactory
 {

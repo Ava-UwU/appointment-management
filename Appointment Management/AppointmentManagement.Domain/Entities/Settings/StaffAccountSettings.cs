@@ -1,4 +1,5 @@
 ﻿using AppointmentManagement.Domain.Entities.Common;
+using AppointmentManagement.Domain.Entities.Users;
 
 namespace AppointmentManagement.Domain.Entities.Settings;
 
@@ -14,4 +15,6 @@ public class StaffAccountSettings : IRowVersionUser
     public bool VisibleToCompanies { get; set; }
     public bool CanBeAddedToCompany { get; set; }
     public byte[] RowVersion { get; set; }
+    
+    public Staff Staff { get; set; }
 }
