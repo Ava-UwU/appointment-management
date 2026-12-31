@@ -57,25 +57,21 @@ public class StaffSchedules : IStaffSchedules
     public async Task<ApiResponse<WeeklySchResponseDto>> UpdateWeeklySchAsync(Guid staffId, SetWeeklySchRequestDto dto,
         string rowVersion, CancellationToken ct)
     {
-        var merger = new TimeSlotMerger();
-        var timeslots = merger.Merge(dto.StartEnds, out var errorMessage);
-        if (errorMessage != null)
-            _logger.LogError(errorMessage);
-
         var sch = await _repo.GetWeeklySchWithTimeslotsAsync(staffId, dto.CompanyId, dto.WeekDay, ct);
         var addSch = false;
         if (sch == null)
         {
-            if (timeslots == null || timeslots.Length == 0)
-                return ApiResponse<WeeklySchResponseDto>.Ok(null);
-
             sch = EntityFactory.CreateDefaultWeeklySchedule(staffId, dto.CompanyId, dto.WeekDay);
             addSch = true;
         }
 
+        var merger = new TimeSlotMerger();
+        var timeslots = merger.Merge(dto.StartEnds, sch.Id, out var errorMessage);
+        if (errorMessage != null)
+            _logger.LogError(errorMessage);
+
         if (!addSch)
             await _repo.SetOriginalRowVersionAsync(sch, rowVersion, ct);
-        SetTimeslotSchId(timeslots, sch.Id);
         var succeeded = false;
         try
         {
@@ -115,31 +111,27 @@ public class StaffSchedules : IStaffSchedules
     public async Task<ApiResponse<OverrideSchResponseDto>> UpdateOverrideSchAsync(Guid staffId,
         SetOverrideSchRequestDto dto, string rowVersion, CancellationToken ct)
     {
-        var merger = new TimeSlotMerger();
-        TimeSlot[]? timeslots;
-        if (dto.OffDay.HasValue && dto.OffDay.Value)
-            timeslots = null;
-        else
-        {
-            timeslots = merger.Merge(dto.StartEnds, out var errorMessage);
-            if (errorMessage != null)
-                _logger.LogError(errorMessage);
-        }
-
         var sch = await _repo.GetOverrideSchWithTimeslotsAsync(staffId, dto.CompanyId, dto.Date, ct);
         var addSch = false;
         if (sch == null)
         {
-            if (timeslots == null || timeslots.Length == 0)
-                return ApiResponse<OverrideSchResponseDto>.Ok(null);
-
             sch = EntityFactory.CreateDefaultOverrideSchedule(staffId, dto.CompanyId, dto.Date, dto.OffDay);
             addSch = true;
         }
 
+        var merger = new TimeSlotMerger();
+        Timeslot[]? timeslots;
+        if (dto.OffDay.HasValue && dto.OffDay.Value)
+            timeslots = null;
+        else
+        {
+            timeslots = merger.Merge(dto.StartEnds, sch.Id, out var errorMessage);
+            if (errorMessage != null)
+                _logger.LogError(errorMessage);
+        }
+
         if (!addSch)
             await _repo.SetOriginalRowVersionAsync(sch, rowVersion, ct);
-        SetTimeslotSchId(timeslots, sch.Id);
         var succeeded = false;
         try
         {
@@ -163,14 +155,5 @@ public class StaffSchedules : IStaffSchedules
 
         var responseDto = DtoFactory.CreateDtoFromEntity(sch);
         return ApiResponse<OverrideSchResponseDto>.Ok(responseDto);
-    }
-
-    private void SetTimeslotSchId(TimeSlot[]? timeslots, Guid schId)
-    {
-        if (timeslots == null || timeslots.Length == 0)
-            return;
-
-        foreach (var slot in timeslots)
-            slot.ScheduleId = schId;
     }
 }

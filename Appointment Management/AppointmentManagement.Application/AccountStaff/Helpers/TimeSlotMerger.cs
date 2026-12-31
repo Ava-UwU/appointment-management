@@ -5,12 +5,12 @@ namespace AppointmentManagement.Application.AccountStaff.Helpers;
 
 public class TimeSlotMerger
 {
-    public TimeSlot[]? Merge(TimeOnlyPairDto[] startsEnds, out string? errorMessage)
+    public Timeslot[]? Merge(TimeOnlyPairDto[] startsEnds, Guid scheduleId, out string? errorMessage)
     {
         if (startsEnds.Length == 0)
         {
             errorMessage = null;
-            return Array.Empty<TimeSlot>();
+            return Array.Empty<Timeslot>();
         }
 
         var startsOrdered = startsEnds.Select(a => a.Start).OrderBy(a => a).ToList();
@@ -18,12 +18,12 @@ public class TimeSlotMerger
 
         var start = 0;
         var count = startsOrdered.Count;
-        TimeSlot? lastValid = null;
+        Timeslot? lastValid = null;
         while (start < count)
         {
             if (startsOrdered[start] < endsOrdered[start])
             {
-                lastValid = new TimeSlot()
+                lastValid = new Timeslot(scheduleId)
                 {
                     Start = startsOrdered[start],
                     End = endsOrdered[start]
@@ -45,10 +45,10 @@ public class TimeSlotMerger
                            $"{startsString}" +
                            $"{Environment.NewLine}" +
                            $"{endsString}";
-            return Array.Empty<TimeSlot>();
+            return Array.Empty<Timeslot>();
         }
 
-        var slots = new List<TimeSlot>
+        var slots = new List<Timeslot>
         {
             lastValid
         };
@@ -60,7 +60,7 @@ public class TimeSlotMerger
                 if (startsOrdered[i] >= endsOrdered[i])
                     continue;
 
-                var slot = new TimeSlot()
+                var slot = new Timeslot(scheduleId)
                 {
                     Start = startsOrdered[i],
                     End = endsOrdered[i]
@@ -73,7 +73,7 @@ public class TimeSlotMerger
                 lastValid.End = endsOrdered[i];
         }
 
-        var validSlots = new List<TimeSlot>();
+        var validSlots = new List<Timeslot>();
         foreach (var slot in slots)
         {
             if (slot.Start > slot.End)

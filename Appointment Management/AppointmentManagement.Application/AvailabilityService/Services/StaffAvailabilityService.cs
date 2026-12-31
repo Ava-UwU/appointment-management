@@ -67,11 +67,11 @@ public class StaffAvailabilityService : IStaffAvailabilityService
         if (offDay)
             return new DayAvailabilityData(companyId, staffId, true, null);
 
-        ICollection<TimeSlot>? availableSlots;
+        ICollection<Timeslot>? availableSlots;
         if (overrideSch == null)
-            availableSlots = ApplyAppointments(regSch.Slots, apps);
+            availableSlots = ApplyAppointments(regSch.Slots, regSch.Id, apps);
         else
-            availableSlots = ApplyAppointments(overrideSch.Slots, apps);
+            availableSlots = ApplyAppointments(overrideSch.Slots, overrideSch.Id, apps);
 
         if (availableSlots == null || availableSlots.Count == 0)
             return new DayAvailabilityData(companyId, staffId, false, null);
@@ -79,14 +79,14 @@ public class StaffAvailabilityService : IStaffAvailabilityService
         return GenerateData(companyId, staffId, availableSlots, date);
     }
 
-    private ICollection<TimeSlot>? ApplyAppointments(ICollection<TimeSlot>? sch, Appointment?[]? apps)
+    private ICollection<Timeslot>? ApplyAppointments(ICollection<Timeslot>? sch, Guid scheduleId, Appointment?[]? apps)
     {
         if (sch == null || sch.Count == 0)
             return [];
         if (apps == null || apps.Length == 0)
             return sch;
 
-        var data = new List<TimeSlot>();
+        var data = new List<Timeslot>();
         foreach (var ts in sch)
         {
             var lastAppointment = apps.Where(a =>
@@ -95,7 +95,7 @@ public class StaffAvailabilityService : IStaffAvailabilityService
 
             if (lastAppointment == null)
             {
-                data.Add(new TimeSlot()
+                data.Add(new Timeslot(scheduleId)
                 {
                     Start = ts.Start,
                     End = ts.End
@@ -104,7 +104,7 @@ public class StaffAvailabilityService : IStaffAvailabilityService
 
             else if (TimeOnly.FromDateTime(lastAppointment.End) < ts.End)
             {
-                data.Add(new TimeSlot()
+                data.Add(new Timeslot(scheduleId)
                 {
                     Start = TimeOnly.FromDateTime(lastAppointment.End),
                     End = ts.End
@@ -115,7 +115,7 @@ public class StaffAvailabilityService : IStaffAvailabilityService
         return data;
     }
 
-    private DayAvailabilityData? GenerateData(Guid companyId, Guid staffId, ICollection<TimeSlot> availableSlots,
+    private DayAvailabilityData? GenerateData(Guid companyId, Guid staffId, ICollection<Timeslot> availableSlots,
         DateOnly date)
     {
         var i = 0;

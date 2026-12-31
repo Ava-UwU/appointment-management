@@ -35,7 +35,7 @@ public interface IStaffSchRepository : IBaseRepository
     
     Task AddOverrideScheduleAsync(OverrideSchedule sch, CancellationToken ct);
     
-    Task AddTimeslotsAsync(ICollection<TimeSlot> slots, CancellationToken ct);
+    Task AddTimeslotsAsync(ICollection<Timeslot> slots, CancellationToken ct);
     
-    Task RemoveTimeslotsAsync(ICollection<TimeSlot> slots, CancellationToken ct);
+    Task RemoveTimeslotsAsync(ICollection<Timeslot> slots, CancellationToken ct);
 }

@@ -13,7 +13,7 @@ public class OverrideSchedule : IRowVersionUser
     public DateOnly Date { get; set; }
     public byte[] RowVersion { get; set; }
 
-    public ICollection<TimeSlot> Slots { get; set; } = [];
+    public ICollection<Timeslot> Slots { get; set; } = [];
     public Company Company { get; set; }
     public Staff Staff { get; set; }
 }

@@ -123,9 +123,10 @@ public class CompanyAdminAccount : ICompanyAdminAccount
         if (!authResult.Success)
             return ApiResponse<CompanyProfileResponseDto>.Fail(authResult.Errors);
 
-        await _companyRepo.SetOriginalRowVersionAsync(company.Value.Item1, rowVersion, ct);
+        var val = company.Value;
+        await _companyRepo.SetOriginalRowVersionAsync(val.Item1, rowVersion, ct);
         var setter = new CompanyChangeSetter();
-        setter.ApplyChanges(company.Value.Item1, dto);
+        setter.ApplyChanges(val.Item1, dto);
         var succeeded = false;
         try
         {
@@ -135,10 +136,10 @@ public class CompanyAdminAccount : ICompanyAdminAccount
         finally
         {
             if (!succeeded)
-                await _companyRepo.ReloadEntityAsync(company.Value.Item1, ct);
+                await _companyRepo.ReloadEntityAsync(val.Item1, ct);
         }
 
-        var responseDto = DtoFactory.CreateDtoFromEntity(company.Value.Item1, company.Value.Item2);
+        var responseDto = DtoFactory.CreateDtoFromEntity(val.Item1, val.Item2);
         return ApiResponse<CompanyProfileResponseDto>.Ok(responseDto);
     }
 

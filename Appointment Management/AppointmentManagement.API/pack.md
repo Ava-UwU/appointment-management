@@ -2,7 +2,7 @@ Microsoft.AspNetCore.OpenApi
 Swashbuckle.AspNetCore
 
 
-
+428 Precondition Required to reject request with no row version
 
 Successful login	200
 Invalid credentials	401
