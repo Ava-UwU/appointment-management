@@ -1,34 +1,34 @@
-﻿using System.Data;
-using AppointmentManagement.Application.Common.Interfaces;
+﻿using AppointmentManagement.Application.Common.Interfaces;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AppointmentManagement.Infrastructure.UnitOfWork;
 
 public class TransactionScope : ITransactionScope
 {
-    private readonly IDbTransaction _transaction;
-    private bool _commited;
+    private readonly IDbContextTransaction _transaction;
+    private bool _committed;
 
-    public TransactionScope(IDbTransaction transaction)
+    public TransactionScope(IDbContextTransaction transaction)
     {
         _transaction = transaction;
     }
 
     public async Task CommitAsync(CancellationToken ct)
     {
-        // await _transaction.Commit(ct);
-        // _commited = true;
+        await _transaction.CommitAsync(ct);
+        _committed = true;
     }
-    
+
     public async ValueTask DisposeAsync()
     {
         try
         {
-            // if (!_commited)
-                // await _transaction.Rollback();
+            if (!_committed)
+                await _transaction.RollbackAsync();
         }
         finally
         {
-            // await _transaction.Dispose();
+            await _transaction.DisposeAsync();
         }
     }
 }

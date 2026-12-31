@@ -1,26 +1,30 @@
 ﻿using AppointmentManagement.Application.Common.Interfaces;
+using AppointmentManagement.Infrastructure.Persistence;
 
 namespace AppointmentManagement.Infrastructure.UnitOfWork;
 
 public class UnitOfWork : IUnitOfWork
 {
-    // private readonly dbcontext;
-    
-    public Task<ITransactionScope> BeginTransactionAsync(CancellationToken ct)
+    private readonly AppDbContext _context;
+
+    public UnitOfWork(AppDbContext context)
     {
-        // var transaction = await context.Db.BeginTransaction();
-        // return new TransactionScope(transaction);
-        throw new NotImplementedException();
+        _context = context;
     }
 
-    public Task<int> SaveChangesAsync(CancellationToken ct)
+    public async Task<ITransactionScope> BeginTransactionAsync(CancellationToken ct)
     {
-        // return context.saveChanges();
-        throw new NotImplementedException();
+        var transaction = await _context.Database.BeginTransactionAsync(ct);
+        return new TransactionScope(transaction);
     }
 
-    public Task ReloadEntityAsync<TEntity>(TEntity entity, CancellationToken ct) where TEntity : class
+    public async Task<int> SaveChangesAsync(CancellationToken ct)
     {
-        throw new NotImplementedException();
+        return await _context.SaveChangesAsync(ct);
+    }
+
+    public async Task ReloadEntityAsync<TEntity>(TEntity entity, CancellationToken ct) where TEntity : class
+    {
+        await _context.Entry(entity).ReloadAsync(ct);
     }
 }

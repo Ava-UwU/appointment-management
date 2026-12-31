@@ -12,9 +12,9 @@
 
     <ItemGroup>
       <Folder Include="Auth\" />
-      <Folder Include="Persiostence\Configurations\" />
-      <Folder Include="Persiostence\Migrations\" />
-      <Folder Include="Persiostence\Repository\" />
+      <Folder Include="Persistence\Configurations\" />
+      <Folder Include="Persistence\Migrations\" />
+      <Folder Include="Persistence\Repository\" />
     </ItemGroup>
 
     <ItemGroup>
