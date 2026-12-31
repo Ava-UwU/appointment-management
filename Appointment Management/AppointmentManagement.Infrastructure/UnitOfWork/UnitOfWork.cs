@@ -1,6 +1,6 @@
 ﻿using AppointmentManagement.Application.Common.Interfaces;
 
-namespace AppointmentManagement.Infrastructure;
+namespace AppointmentManagement.Infrastructure.UnitOfWork;
 
 public class UnitOfWork : IUnitOfWork
 {
